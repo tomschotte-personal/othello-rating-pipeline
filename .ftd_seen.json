@@ -113,9 +113,9 @@
   "players": 6
  },
  "682": {
-  "status": "open",
+  "status": "finished",
   "name": "11th Torino",
-  "end_date": "",
+  "end_date": "2026-11-28T17:46:51.000Z",
   "players": 10,
   "xot": 0
  },
@@ -129,7 +129,7 @@
   "status": "open",
   "name": "4th Palermo",
   "end_date": "",
-  "players": 0,
+  "players": 7,
   "xot": 0
  },
  "685": {
@@ -241,17 +241,17 @@
  },
  "701": {
   "status": "open",
-  "name": "48th World Othello Championship",
+  "name": "Palermo test",
   "end_date": "",
   "players": 102,
   "xot": 0
  },
  "702": {
   "status": "open",
-  "name": "48th World Othello Championship",
+  "name": "Helsinki XOT Open",
   "end_date": "",
   "players": 102,
-  "xot": 0
+  "xot": 1
  },
  "703": {
   "status": "open",
