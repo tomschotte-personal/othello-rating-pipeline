@@ -1,0 +1,43 @@
+%%Tournament: 4th Palermo
+%%Country: IT
+%%Date: 28/11/2026
+%%Sender: auto
+
+%%Creator: FlipTheDisc.com
+
+%        id, lastname, firstname, country, score, disc-count, rating
+
+%_%  40103, GUECI, Riccardo, ITA, 4, 185, 1202
+%_%  40291, INTRAVAIA, Salvatore, ITA, 3, 159, 1050
+%_%  40434, RAGONA, Giorgia, ITA, 2, 136, 730
+%_%  40293, MEGNA, Bart, ITA, 1, 93, 560
+%_%  40292, GIACONIA, Giorgio, ITA, 1, 72, 385
+%_% 9921599, TESTAVERDE, Giuseppe, ITA, 1, 70, 0
+%_%  40341, TESTAVERDE, Carlo, ITA, 0, 53, 171
+%_%__________
+%_% Generated from FTD via ftd_to_elo.py
+%_% See: https://flipthedisc.com/live/684
+
+%Round: 1
+
+ 40293 (24)<(40)  40103  B
+ 40291 (51)>(13)  40292  B
+ 40341 (18)<(46)  40434  B
+
+%Round: 2
+
+ 40103 (53)>(11)  40291  B
+ 40434 (53)>(11) 9921599  B
+ 40292 (38)>(26)  40293  B
+
+%Round: 3
+
+ 40434 (20)<(44)  40103  B
+ 40291 (50)>(14)  40341  B
+ 9921599 (43)>(21)  40292  B
+
+%Round: 4
+
+ 40103 (48)>(16) 9921599  B
+ 40291 (47)>(17)  40434  B
+ 40293 (43)>(21)  40341  B
