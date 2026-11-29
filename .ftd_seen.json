@@ -100,9 +100,9 @@
   "players": 5
  },
  "680": {
-  "status": "open",
+  "status": "finished",
   "name": "Melbourne Open 2026",
-  "end_date": "",
+  "end_date": "2026-11-29T02:23:28.000Z",
   "players": 14,
   "xot": 0
  },
