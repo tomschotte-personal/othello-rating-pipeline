@@ -4,10 +4,15 @@ name: XOT rating refresh
 # converts them into xot_data/ and republishes the XOT world rating site
 # (tomschotte-personal/worldothelloratingxot). Candidates come from
 # .ftd_seen.json (FTD xot flag or 'XOT' in the name) plus newly created ids.
+#
+# GitHub's cron is unreliable (2026-11-29: two runs on a Sunday, before and
+# after Helsinki XOT Open). So when an XOT event is running or starts within
+# 6 h, the job polls it in a loop every ~5 min, publishes each change, and
+# re-dispatches itself (relay) until the event has ended.
 
 on:
   schedule:
-    # Weekends: every 30 min, so a running XOT event updates during the day.
+    # Weekends: every 30 min (best effort - see above).
     - cron: '7,37 * * * 6,0'
     # Weekdays: every 3 hours.
     - cron: '37 */3 * * 1-5'
@@ -24,10 +29,12 @@ concurrency:
 
 permissions:
   contents: write
+  actions: write    # relay: re-dispatch this workflow while an event is live
 
 jobs:
   xot:
     runs-on: ubuntu-latest
+    timeout-minutes: 350
     steps:
       - name: Checkout pipeline
         uses: actions/checkout@v4
@@ -42,35 +49,7 @@ jobs:
           pip install -r requirements.txt
           python -m playwright install --with-deps chromium
 
-      - name: Convert XOT events
-        id: xot
-        env:
-          IDS: ${{ inputs.ftd_ids }}
-        run: |
-          cd fide_rating
-          if [ -n "$IDS" ]; then python xot_ci.py --ids $IDS | tee /tmp/xot.log; else python xot_ci.py | tee /tmp/xot.log; fi
-          N=$(grep -E '^CHANGED ' /tmp/xot.log | awk '{print $2}')
-          echo "changed=${N:-0}" >> "$GITHUB_OUTPUT"
-          grep -E '^CACHE ' /tmp/xot.log | awk '{print $2}' | sort -u > /tmp/xot_caches || true
-
-      - name: Commit XOT results
-        run: |
-          git config --global user.name "othello-rating-bot"
-          git config --global user.email "actions@github.com"
-          git add xot_data
-          for f in $(cat /tmp/xot_caches); do [ -f "$f" ] && git add "$f"; done
-          # A converted .ELO must never be left in the main results.
-          git status --short wof_results
-          git checkout -- wof_results 2>/dev/null || true
-          git clean -fdq wof_results || true
-          if ! git diff --cached --quiet; then
-            git commit -m "XOT: ${{ steps.xot.outputs.changed }} event(s) updated"
-            git stash -u -q || true
-            git pull --rebase origin main && git push origin main
-          fi
-
       - name: Clone XOT pages repo
-        if: steps.xot.outputs.changed != '0'
         env:
           DEPLOY_KEY: ${{ secrets.XOT_PAGES_DEPLOY_KEY }}
         run: |
@@ -79,13 +58,57 @@ jobs:
           chmod 600 ~/.ssh/id_ed25519
           ssh-keyscan github.com >> ~/.ssh/known_hosts
           git clone git@github.com:tomschotte-personal/worldothelloratingxot.git fide_rating/pages_xot
+          git config --global user.name "othello-rating-bot"
+          git config --global user.email "actions@github.com"
 
-      - name: Recompute and publish XOT rating
-        if: steps.xot.outputs.changed != '0'
+      - name: Convert, publish, and follow live XOT events
+        id: xot
+        env:
+          IDS: ${{ inputs.ftd_ids }}
         run: |
           cd fide_rating
-          python xot_rating.py
-          python xot_html.py
-          cd pages_xot
-          git add index.html
-          git diff --cached --quiet || (git commit -m "XOT: update $(date -u '+%Y-%m-%d %H:%M UTC') (GitHub Actions)" && git push origin main)
+          publish() {
+            python xot_rating.py > /dev/null
+            python xot_html.py
+            ( cd pages_xot && git add index.html && \
+              (git diff --cached --quiet || (git commit -q -m "XOT: update $(date -u '+%Y-%m-%d %H:%M UTC') (GitHub Actions)" && \
+               (git push -q origin main || (git pull -q --rebase origin main && git push -q origin main)))) )
+          }
+          commit_data() {
+            ( cd .. && git add xot_data && \
+              for f in $(grep -hE '^CACHE ' /tmp/xot_*.log 2>/dev/null | awk '{print $2}' | sort -u); do [ -f "$f" ] && git add "$f"; done
+              git checkout -- wof_results 2>/dev/null || true      # a converted .ELO never stays in the main results
+              git clean -fdq wof_results || true
+              if ! git diff --cached --quiet; then
+                git commit -q -m "XOT: $1"
+                git stash -u -q || true
+                git pull -q --rebase -X theirs origin main && git push -q origin main
+                git stash pop -q 2>/dev/null || true
+              fi )
+          }
+          # First pass: all candidates (or the dispatched ids).
+          if [ -n "$IDS" ]; then python xot_ci.py --ids $IDS | tee /tmp/xot_0.log; else python xot_ci.py | tee /tmp/xot_0.log; fi
+          N=$(grep -E '^CHANGED ' /tmp/xot_0.log | awk '{print $2}')
+          if [ "${N:-0}" != "0" ]; then publish; commit_data "${N} event(s) updated"; fi
+          LIVE=$(grep -E '^LIVE ' /tmp/xot_0.log | awk '{print $2}' | sort -un | tr '\n' ' ')
+          # Live loop: poll running events until they end (cap 5h20, then relay).
+          DEADLINE=$(( $(date +%s) + 320*60 ))
+          ITER=0
+          while [ -n "${LIVE// /}" ] && [ "$(date +%s)" -lt "$DEADLINE" ]; do
+            sleep 300
+            ITER=$((ITER+1))
+            echo "=== live iteration $ITER $(date -u '+%H:%M UTC'): $LIVE ==="
+            python xot_ci.py --ids $LIVE | tee /tmp/xot_$ITER.log || true
+            N=$(grep -E '^CHANGED ' /tmp/xot_$ITER.log | awk '{print $2}')
+            if [ "${N:-0}" != "0" ]; then publish; commit_data "live update ($LIVE)"; fi
+            LIVE=$(grep -E '^LIVE ' /tmp/xot_$ITER.log | awk '{print $2}' | sort -un | tr '\n' ' ')
+          done
+          echo "live=${LIVE// /}" >> "$GITHUB_OUTPUT"
+          echo "live_ids=$LIVE" >> "$GITHUB_OUTPUT"
+
+      # Still running at the cap: hand over to a fresh run (the cron can't be trusted).
+      - name: Relay to next run
+        if: always() && steps.xot.outputs.live != ''
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh workflow run xot.yml -R "${{ github.repository }}" --ref main -f ftd_ids="${{ steps.xot.outputs.live_ids }}"

@@ -72,11 +72,8 @@ def fetch(tid):
     # FTD answers an unknown id with another event (the WOC, id 571): treat as missing.
     if (d.get('info') or {}).get('id') != tid:
         return None
-    if not d.get('players_list'):
-        d['players_list'] = load_cache(tid).get('players_list') or []
-    with open(cache_path(tid), 'w', encoding='utf-8') as f:
-        json.dump(d, f, ensure_ascii=False, default=str)
-    return d
+    from shift1800_live import save_merged_cache
+    return save_merged_cache(tid, d)
 
 
 def is_xot(info):
@@ -114,7 +111,7 @@ def main():
     for tid in sorted(cands):
         info = (load_cache(tid).get('info') or {})
         # Done: in xot_data and our last fetch already saw the event finished.
-        if tid in have and info.get('end_date') and (info.get('current_round') or 0) >= (info.get('rounds') or 1):
+        if not a.ids and tid in have and info.get('end_date') and (info.get('current_round') or 0) >= (info.get('rounds') or 1):
             continue
         if info and not started(info, now) and not a.ids:
             print(f'  {tid}: {info.get("name")} starts {info.get("expected_start")} - not yet')
@@ -130,6 +127,13 @@ def main():
         if not is_xot(info):
             continue
         print(f'CACHE tournament_{tid}.json')
+        # Running, or starting within 6 h: the workflow keeps polling it in a
+        # loop (GitHub's cron ran this job twice on 2026-11-29, before and after
+        # Helsinki XOT Open, so the cron alone can't follow an event live).
+        exp_end = info.get('expected_end')
+        stale = bool(exp_end) and datetime.fromisoformat(exp_end.replace('Z', '+00:00')) + timedelta(hours=6) < now
+        if not info.get('end_date') and not stale and started(info, now + timedelta(hours=6)):
+            print(f'LIVE {tid}')
         if not started(info, now):
             print(f'  {tid}: {info.get("name")} starts {info.get("expected_start")} - not yet')
             continue

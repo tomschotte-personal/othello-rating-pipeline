@@ -33,6 +33,47 @@ PROJECT = os.path.dirname(BASE)
 BASELINE_DATE = datetime(2026, 10, 31)
 
 
+_DIRECT_ROUNDS_JS = """async ([tid, rounds]) => {
+  const out = [];
+  await new Promise((resolve) => {
+    let ws;
+    try { ws = new WebSocket('wss://flipthedisc.com/socket.io/?EIO=4&transport=websocket'); }
+    catch (e) { resolve(); return; }
+    const done = () => { try { ws.close(); } catch (e) {} resolve(); };
+    const guard = setTimeout(done, 20000);
+    let left = rounds.length;
+    ws.onmessage = (ev) => {
+      const m = ev.data;
+      if (m.startsWith('0')) { ws.send('40'); return; }
+      if (m === '2') { ws.send('3'); return; }
+      if (m.startsWith('40')) {
+        for (const r of rounds) ws.send('42' + JSON.stringify(['get-otb-rounds', tid, r]));
+        return;
+      }
+      if (m.startsWith('42["otb-get-round"')) {
+        out.push(m);
+        if (--left <= 0) { clearTimeout(guard); setTimeout(done, 500); }
+      }
+    };
+    ws.onerror = () => { clearTimeout(guard); resolve(); };
+  });
+  return out;
+}"""
+
+
+def _info_rounds(msgs):
+    """(number of Swiss rounds, finals flag) from the otb-info frame, if any."""
+    for m in msgs:
+        mm = re.match(r'42\["otb-info",(.+)\]$', m, re.DOTALL)
+        if mm:
+            try:
+                info = json.loads('[' + mm.group(1) + ']')[0] or {}
+                return int(info.get('rounds') or 0), bool(info.get('finals'))
+            except Exception:
+                pass
+    return 0, False
+
+
 def fetch_tournament_full(tournament_id):
     """Fetch tournament: captures players-list, standings, rounds, and info.
     Uses Playwright to intercept the websocket frame, then directly hijacks the
@@ -96,6 +137,16 @@ def fetch_tournament_full(tournament_id):
                         break
             except Exception:
                 pass
+        # Ask the server for every round directly (socket event the FTD page
+        # itself uses: get-otb-rounds <tid> <round>). Button clicks capture ~1
+        # round per fetch, and a finished event shows no round buttons at all,
+        # so its playoffs (107-110) were lost (Helsinki XOT Open, 2026-11-29).
+        try:
+            n_sw, finals = _info_rounds(msgs)
+            wanted = list(range(1, (n_sw or 15) + 1)) + [107, 108, 109, 110]
+            msgs.extend(page.evaluate(_DIRECT_ROUNDS_JS, [str(tournament_id), wanted]) or [])
+        except Exception as e:
+            print(f'  direct round request failed: {str(e)[:80]}')
         browser.close()
 
     standings = None

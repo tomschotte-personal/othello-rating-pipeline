@@ -14,10 +14,12 @@ with open(SNAP, encoding='utf-8') as f:
 # Optional previous snapshot (e.g. pre-latest-event) for the diff column.
 PREV = os.path.join(BASE, 'xot_prev.json')
 prev_r = {}
+prev_pr = {}
 if os.path.exists(PREV):
     with open(PREV, encoding='utf-8') as f:
         for p in json.load(f)['players']:
             prev_r[p['id']] = p.get('rating')
+            prev_pr[p['id']] = bool(p.get('provisional'))
 
 players = data['players']
 tournaments = data.get('xot_tournaments', [])
@@ -75,6 +77,8 @@ for p in players:
         'ts': [short({'name': t}) for t in p.get('tournaments', [])],
         'd':  (int(round(p.get('rating', 0) - prev_r[p['id']]))
                if p['id'] in prev_r and prev_r[p['id']] is not None else None),
+        # became established (30+ XOT games) with the latest event
+        'np': 1 if prev_pr.get(p['id']) and not p.get('provisional') else 0,
     })
 
 # Sort by rating desc (already in API order, but resort here for safety)
@@ -225,6 +229,7 @@ function render() {
                 if (p.pr) cls += ';opacity:0.45;font-weight:400';
                 dcell = `<span style="${cls}">${p.d > 0 ? '+' : ''}${p.d}</span>`;
             }
+            if (p.np) dcell += ' <span class="prov" title="Reached 30 XOT games in this event: no longer provisional">rated</span>';
         }
         rows.push(`<tr><td class="rank">${p.rank}</td><td>${escapeHtml(p.fn)} ${escapeHtml(p.sn)}${prov}</td><td>${escapeHtml(p.c)}</td><td class="rating">${p.r}</td><td class="rating">${dcell}</td><td class="games">${p.g}</td><td>${badges}</td></tr>`);
     });

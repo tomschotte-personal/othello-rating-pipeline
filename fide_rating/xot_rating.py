@@ -109,6 +109,25 @@ def main():
 
     # Compute final ratings at "now"
     ref = datetime.now()
+
+    # Previous snapshot = the same computation WITHOUT the latest event (same
+    # bootstrap), so the diff column is the rating change from that event. It
+    # used to be a hand-made file frozen on 2026-09-27: everyone who joined
+    # later showed 'new' instead of a diff, also when turning non-provisional.
+    dated = [t for t in tournaments if t[1]]
+    if dated:
+        latest = max(dated, key=lambda t: (t[1], t[0]))[0]
+        tmp = os.path.join(BASE, '_xot_prev_tmp.json')
+        prev = compute_for_date(joueurs, [g for g in games if g['t'] != latest], ref, tmp,
+                                strict_fide=True, log_from_date=None, master_initial=master_initial)
+        st = prev['_state']
+        with open(os.path.join(BASE, 'xot_prev.json'), 'w', encoding='utf-8') as f:
+            json.dump({'before': latest, 'players': [
+                {'id': pid, 'rating': round(r, 1), 'games_played': st['games_played'].get(pid, 0),
+                 'provisional': st['games_played'].get(pid, 0) < 30}
+                for pid, r in st['ratings'].items()]}, f)
+        os.remove(tmp)
+        print(f'Previous snapshot (before {latest}): {len(st["ratings"])} players')
     out = compute_for_date(joueurs, games, ref, OUT_JSON, strict_fide=True,
                            log_from_date=None, master_initial=master_initial)
     state = out['_state']

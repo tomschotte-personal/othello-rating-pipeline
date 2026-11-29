@@ -78,6 +78,9 @@ if listing is not None:
         # XOT events belong to the XOT rating, never the main live list
         if t.get('xot') or 'xot' in (t.get('name') or '').lower():
             print(f'  skip XOT event: {tid} {t.get("name")}', file=sys.stderr)
+            # ...but hand it to the XOT workflow when it runs today
+            if start and start <= str(today) <= max(end[:10], start):
+                print(f'XOT {tid}')
             continue
         # Blitz is not standard time control - never rated (FTD 688, Nov 2026)
         if 'blitz' in (t.get('name') or '').lower():

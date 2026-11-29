@@ -98,11 +98,27 @@ jobs:
       - name: Sweep FTD for tournaments starting today
         id: sweep
         if: steps.gate.outputs.mode == 'sweep' || steps.gate.outputs.mode == 'live'
+        env:
+          GH_TOKEN: ${{ github.token }}
         run: |
           git config --global user.name "othello-rating-bot"
           git config --global user.email "actions@github.com"
           cd fide_rating
-          RESULT=$(python ftd_sweep.py | grep -E '^(ARM|NONE)' | tail -1 || echo NONE)
+          RAW=$(python ftd_sweep.py || true)
+          RESULT=$(echo "$RAW" | grep -E '^(ARM|NONE)' | tail -1 || true)
+          RESULT=${RESULT:-NONE}
+          # XOT events today: make sure the XOT workflow is following them
+          # (its own cron is unreliable; it relays itself once running).
+          XOT=$(echo "$RAW" | grep -E '^XOT ' | awk '{print $2}' | sort -un | xargs || true)
+          if [ -n "${XOT// /}" ]; then
+            BUSY=$(gh run list -R "${{ github.repository }}" -w xot.yml -L 5 --json status -q '[.[]|select(.status=="in_progress" or .status=="queued" or .status=="pending")]|length' || echo 0)
+            if [ "${BUSY:-0}" = "0" ]; then
+              echo "XOT event(s) today: $XOT - dispatching the XOT workflow"
+              gh workflow run xot.yml -R "${{ github.repository }}" --ref main -f ftd_ids="$XOT" || true
+            else
+              echo "XOT event(s) today: $XOT - XOT workflow already running"
+            fi
+          fi
           cd ..
           echo "Sweep result: $RESULT"
           if [[ "$RESULT" == ARM* ]]; then
