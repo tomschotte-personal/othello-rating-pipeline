@@ -71,7 +71,7 @@ def convert(tid, out_name=None):
     game_re = re.compile(
         r'<tr class="game (?:even|odd)">'
         r'<td class="blackPlayer"><span( class="winner")?>([^<]+)</span></td>'
-        r'<td class="score">(\d+)-(\d+)</td>'
+        r'<td class="score">(?:(\d+)-(\d+)|<span class="noScore">won against</span>)</td>'
         r'<td class="whitePlayer"><span( class="winner")?>([^<]+)</span></td>'
         r'</tr>')
     games = []
@@ -81,6 +81,8 @@ def convert(tid, out_name=None):
         if black not in ids or white not in ids:
             raise SystemExit(f'{tid}: player not in standings: {black!r} / {white!r}')
         glyph = '>' if bwin else ('<' if wwin else '=')
+        if sb is None:   # 'won against' = 32-32 draw decided as a win (JOA o0/x0)
+            sb = sw = 32
         games.append((ids[black], int(sb), glyph, int(sw), ids[white]))
     if not games:
         raise SystemExit(f'{tid}: no games found on page')

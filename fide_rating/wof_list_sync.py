@@ -83,6 +83,8 @@ def parse_wof(t):
     games, unmapped = [], set()
     for row in re.findall(r'<tr.*?</tr>', t[i:], re.S) if i > 0 else []:
         line = html.unescape(re.sub(r'\s+', ' ', re.sub(r'<[^>]+>', ' ', row))).strip()
+        # 'A won against B' (no score) = a 32-32 draw decided as a win (JOA o0/x0); key it 32-32 like our files.
+        line = re.sub(r' won against ', ' 32-32 ', line)
         g = re.match(r'(.+?) (\d\d)-(\d\d) (.+)$', line)
         if not g:
             continue
