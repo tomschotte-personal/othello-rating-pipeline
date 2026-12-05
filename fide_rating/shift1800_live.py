@@ -86,6 +86,11 @@ def fetch_tournament_full(tournament_id):
     with sync_playwright() as p:
         browser = p.chromium.launch(headless=True)
         page = browser.new_page()
+        # Courtesy to FTD (owner's request 2026-12-05): never download the sound files
+        # (david_wins.wav alone is 12 MB) or images - answered with an empty response so the
+        # page still runs normally; only the page code and the socket data are fetched.
+        page.route(re.compile(r'\.(wav|mp3|ogg|m4a|png|jpe?g|gif|webp)(\?|$)', re.I),
+                 lambda r: r.fulfill(status=200, body=b''))
 
         def on_ws(ws):
             ws_ref['ws'] = ws

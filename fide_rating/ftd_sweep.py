@@ -46,6 +46,11 @@ def get_listing():
     with sync_playwright() as pw:
         b = pw.chromium.launch()
         pg = b.new_page()
+        # Courtesy to FTD (owner's request 2026-12-05): never download the sound files
+        # (david_wins.wav alone is 12 MB) or images - answered with an empty response so the
+        # page still runs normally; only the page code and the socket data are fetched.
+        pg.route(re.compile(r'\.(wav|mp3|ogg|m4a|png|jpe?g|gif|webp)(\?|$)', re.I),
+                 lambda r: r.fulfill(status=200, body=b''))
         pg.on('websocket', lambda ws: ws.on('framereceived',
               lambda f: frames.append(f if isinstance(f, str)
                                       else f.decode('utf-8', 'replace'))))
