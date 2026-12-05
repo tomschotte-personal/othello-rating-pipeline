@@ -255,6 +255,8 @@ def championships_index(stems_by_year, name_index):
         rows = list(csv.DictReader(open(res_path, encoding='utf-8')))
         per_season = defaultdict(lambda: defaultdict(list))
         for r in rows:
+            if not r['wof_id']:
+                continue
             pid = int(r['wof_id'])
             reps[pid].add(r['country'])
             pts = float(r['points'] or 0)
@@ -633,7 +635,7 @@ def main():
                         r['pt'] = p1
                     r['sw'] = sw
                     r['_k'] = p0
-            rows.sort(key=lambda r: (r.get('_k', 999), -r['sc']))
+            rows.sort(key=lambda r: (r.get('_k', 999), -(r.get('sw') if r.get('sw') is not None else r['sc']), -r['sc']))
         rated = [r['r0'] for r in rows if 'r0' in r]
         rounds = defaultdict(list)
         names = {r['id']: r['n'] for r in rows}
