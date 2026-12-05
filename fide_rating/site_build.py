@@ -152,6 +152,113 @@ def champ_standings(stem):
     return None
 
 
+EGP_DIR = os.path.join(PROJECT, 'egp')
+NC_HTML = os.path.join(BASE, 'champions.html')
+CH_KINDS = ['woc', 'eoc', 'apoc', 'naoc', 'saoc', 'panam', 'waoc', 'aoc']
+
+
+def norm_name(n):
+    import unicodedata
+    n = unicodedata.normalize('NFKD', n).encode('ascii', 'ignore').decode().lower()
+    return ' '.join(sorted(re.findall(r'[a-z]+', n)))
+
+
+def compact(n):
+    """Letters only, word order kept: 'Ken-Ichi Ishii' == 'Kenichi Ishii'."""
+    import unicodedata
+    n = unicodedata.normalize('NFKD', n).encode('ascii', 'ignore').decode().lower()
+    return '#' + ''.join(re.findall(r'[a-z]', n))
+
+
+def championships_index(stems_by_year, name_index):
+    """pid -> championship record: WOC/confederation editions (place, Swiss score,
+    women/youth places), EGP events and seasons, national titles."""
+    import csv
+    out = defaultdict(lambda: {'ch': [], 'egp': None, 'nc': None})
+    reps = defaultdict(set)        # countries a player represented (championships, EGP)
+    data = json.load(open(CHAMPS, encoding='utf-8')) if os.path.exists(CHAMPS) else {'championships': {}}
+    for kind in CH_KINDS:
+        c = data['championships'].get(kind)
+        if not c:
+            continue
+        for ed in c['editions']:
+            y = ed.get('year')
+            cats = defaultdict(dict)
+            for cat in ('women', 'youth'):
+                for x in (ed.get('categories') or {}).get(cat, []) or []:
+                    if x.get('pid'):
+                        cats[x['pid']][cat] = x.get('place')
+            stem = next((t for t in stems_by_year.get(y, []) if champ_kind(t) == kind), None)
+            n = len(ed.get('standings') or [])
+            for x in ed.get('standings') or []:
+                if not x.get('pid'):
+                    continue
+                reps[x['pid']].add(x.get('cc'))
+                out[x['pid']]['ch'].append(dict(k=kind, kn=c.get('short') or kind.upper(), y=y,
+                                                city=ed.get('city', ''), p0=x.get('place'),
+                                                p1=x.get('place_to') or x.get('place'), sw=x.get('swiss'),
+                                                n=n, cat=cats.get(x['pid'], {}), t=stem))
+    # EGP: events from egp_results.csv; season = sum of the best N results (egp_seasons_ref).
+    res_path = os.path.join(EGP_DIR, 'egp_results.csv')
+    if os.path.exists(res_path):
+        best = {r['season']: int(r['best_n'] or 3) for r in csv.DictReader(open(os.path.join(EGP_DIR, 'egp_seasons_ref.csv'), encoding='utf-8'))}
+        rows = list(csv.DictReader(open(res_path, encoding='utf-8')))
+        per_season = defaultdict(lambda: defaultdict(list))
+        for r in rows:
+            pid = int(r['wof_id'])
+            reps[pid].add(r['country'])
+            pts = float(r['points'] or 0)
+            per_season[r['season']][pid].append(pts)
+            e = out[pid]
+            if e['egp'] is None:
+                e['egp'] = {'ev': [], 'se': []}
+            d = r['date']
+            stem = next((t for t in stems_by_year.get(int(d[:4]), []) if t.startswith(d) and 'egp' in t.lower()), None)
+            e['egp']['ev'].append(dict(s=r['season'], d=f'{d[:4]}-{d[4:6]}-{d[6:]}', city=r['city'],
+                                       p0=int(r['place']) if r['place'] else None,
+                                       p1=int(r['place_to'] or r['place'] or 0) or None,
+                                       pts=pts, t=stem))
+        for season, pl in per_season.items():
+            n = best.get(season, 3)
+            tot = {pid: sum(sorted(v, reverse=True)[:n]) for pid, v in pl.items()}
+            order = sorted(tot.items(), key=lambda kv: -kv[1])
+            rank = 0
+            for i, (pid, t) in enumerate(order):
+                if i == 0 or t != order[i - 1][1]:
+                    rank = i + 1
+                out[pid]['egp']['se'].append(dict(s=season, pts=t, rank=rank, n=len(order), best=n))
+    # National titles: champions.html DATA (names only), matched on name AND country
+    # (current WOF country or any country the player represented in a championship).
+    if os.path.exists(NC_HTML):
+        m = re.search(r'const DATA = (\{.*?\});\s*$', open(NC_HTML, encoding='utf-8').read(), re.S | re.M)
+        if m:
+            name2cc = {v: k for k, v in data.get('countries', {}).items()}
+            name2cc.update({'The Netherlands': 'NLD', 'USA': 'USA', 'United Kingdom': 'GBR', 'South Korea': 'KOR',
+                            'Ivory Coast': 'CIV', 'Czech Republic': 'CZE', 'Hong Kong': 'HKG', 'Taiwan': 'TWN',
+                            'Russia': 'RUS', 'Iran': 'IRN', 'Belarus': 'BLR', 'Iceland': 'ISL', 'Indonesia': 'IDN',
+                            'Pakistan': 'PAK', 'Sri Lanka': 'LKA', 'South Africa': 'ZAF', 'Greece': 'GRC'})
+            nc = json.loads(m.group(1))
+            for p in nc.get('players', []):
+                cc = name2cc.get(p['country'])
+                cands = name_index.get(norm_name(p['name'])) or name_index.get(compact(p['name']), [])
+                cands = list(dict.fromkeys(cands))
+                # a unique name is enough; the country only separates namesakes
+                ok = [c[0] for c in cands] if len(cands) == 1 else                      [pid for pid, pcc in cands if cc and (cc == pcc or cc in reps[pid])]
+                if len(ok) == 1:
+                    rec = out[ok[0]]
+                    rec['nc'] = (rec['nc'] or []) + [dict(c=p['country'], n=p['n'], years=p['years'])]
+    return out
+
+
+def champ_kind(stem):
+    if re.search(r'(?i)xot|women|youth|junior|team', stem):
+        return None
+    for kind, rx in CHAMP_RE:
+        if rx.search(stem):
+            return kind
+    return None
+
+
 # Series that changed names over the years (file stems differ per source).
 SERIES_ALIAS = [(re.compile(r'(?i)^(?!.*(xot|women|youth|junior|team)).*(world othello championship|^woc$)'), 'woc'),
                 (re.compile(r'(?i)^(?!.*(xot|women|youth|junior|team)).*(european othello championship|^eoc$)'), 'eoc'),
@@ -344,6 +451,17 @@ def main():
                         **{t: pretty(t, pf(t)) for t in tourn}}
     json.dump(idx, open(idx_path, 'w', encoding='utf-8'), ensure_ascii=False)
 
+    stems_by_year = defaultdict(list)
+    for t in tdate:
+        stems_by_year[tdate[t].year].append(t)
+    name_index = defaultdict(list)
+    for pid in by_player:
+        name_index[norm_name(nm(pid)[0])].append((pid, nm(pid)[1]))
+        _n = nm(pid)[0].split()
+        name_index[compact(' '.join(_n))].append((pid, nm(pid)[1]))
+        name_index[compact(' '.join(_n[-1:] + _n[:-1]))].append((pid, nm(pid)[1]))
+    CH = championships_index(stems_by_year, name_index)
+
     # ---------------- players ----------------
     for pid in players:
         name, country = nm(pid)
@@ -413,6 +531,7 @@ def main():
         first = min(per_t, key=lambda t: (tdate[t], t)) if per_t else None
         out = dict(id=pid, n=name, c=country, std=std, xot=xd, graph=graph, years=year_rows,
                    on={k: list(v) for k, v in opp_names.items()},
+                   champs=CH[pid] if pid in CH else None,
                    nt=len(per_t), ng=len(allrows), w=sum(x['s'] == 1 for x in allrows),
                    dr_=sum(x['s'] == 0.5 for x in allrows), l=sum(x['s'] == 0 for x in allrows),
                    first=first and [tdate[first].strftime('%Y-%m-%d'), first, pretty(first, pf(first))],

@@ -55,6 +55,61 @@ function chart(points, opts) {
     return `<svg viewBox="0 0 ${W} ${H}" width="100%">${g}<path d="${path}" fill="none" stroke="${opts.color}" stroke-width="1.6"/>${dots}</svg>`;
 }
 
+
+function placeTxt(p0, p1) { return p0 == null ? '' : (p0 === p1 ? String(p0) : `${p0}-${p1}`); }
+function champsHtml(d) {
+    const c = d.champs;
+    if (!c || (!c.ch.length && !c.egp && !c.nc)) return '';
+    const badges = [];
+    const byKind = {};
+    c.ch.forEach(e => (byKind[e.k] = byKind[e.k] || {kn: e.kn, ev: []}).ev.push(e));
+    const KN = {woc: 'World', eoc: 'European', apoc: 'Asia-Pacific', naoc: 'North American', saoc: 'South American',
+                panam: 'Pan-American', waoc: 'West Asian', aoc: 'African'};
+    Object.entries(byKind).forEach(([k, v]) => {
+        const golds = v.ev.filter(e => e.p0 === 1).map(e => e.y);
+        if (golds.length) badges.push(`&#127942; ${KN[k] || v.kn} champion ${golds.join(', ')}`);
+        ['women', 'youth'].forEach(cat => {
+            const g = v.ev.filter(e => e.cat && e.cat[cat] === 1).map(e => e.y);
+            if (g.length) badges.push(`&#127942; ${KN[k] || v.kn} ${cat} champion ${g.join(', ')}`);
+        });
+    });
+    if (c.egp) {
+        const sw = c.egp.se.filter(x => x.rank === 1).map(x => x.s);
+        if (sw.length) badges.push(`&#127942; European Grand Prix winner ${sw.join(', ')}`);
+        const ew = c.egp.ev.filter(x => x.p0 === 1).length;
+        if (ew) badges.push(`${ew}&times; EGP tournament winner`);
+    }
+    (c.nc || []).forEach(n => badges.push(`National champion of ${esc(n.c)}: ${n.n}&times;`));
+    let h = `<h2>Titles and championships</h2>`;
+    if (badges.length) h += `<div class="badges">${badges.map(b => `<span class="badge">${b}</span>`).join('')}</div>`;
+    h += `<div class="champ-grid">`;
+    Object.entries(byKind).forEach(([k, v]) => {
+        const ev = v.ev.slice().sort((a, b) => b.y - a.y);
+        const hasCat = ev.some(e => e.cat && (e.cat.women || e.cat.youth));
+        h += `<div class="panel"><h3>${esc(v.kn)} &middot; ${ev.length} participation${ev.length > 1 ? 's' : ''}</h3><table class="mini"><thead><tr><th>Year</th><th>Place</th><th class="n">Swiss</th>${hasCat ? '<th>Category</th>' : ''}</tr></thead><tbody>`;
+        ev.forEach(e => {
+            const cat = Object.entries(e.cat || {}).map(([k2, p]) => `${k2} ${p}${medal(p)}`).join(', ');
+            h += `<tr><td>${e.t ? tLink(e.t, String(e.y)) : e.y} <span class="muted">${esc(e.city || '')}</span></td>
+<td>${placeTxt(e.p0, e.p1)}<span class="muted"> / ${e.n}</span>${medal(e.p0 === e.p1 ? e.p0 : 0)}</td><td class="n">${e.sw ?? ''}</td>${hasCat ? `<td>${cat}</td>` : ''}</tr>`;
+        });
+        h += `</tbody></table></div>`;
+    });
+    if (c.egp) {
+        const se = c.egp.se.slice().sort((a, b) => b.s.localeCompare(a.s));
+        h += `<div class="panel"><h3>European Grand Prix &middot; ${c.egp.ev.length} tournament${c.egp.ev.length > 1 ? 's' : ''}</h3><table class="mini"><thead><tr><th>Season</th><th>Rank</th><th class="n">Points</th><th>Tournaments</th></tr></thead><tbody>`;
+        se.forEach(x => {
+            const evs = c.egp.ev.filter(e => e.s === x.s).sort((a, b) => a.d.localeCompare(b.d))
+                .map(e => `${e.t ? tLink(e.t, e.city) : esc(e.city)} ${placeTxt(e.p0, e.p1)}${medal(e.p0 === e.p1 ? e.p0 : 0)}`).join(' &middot; ');
+            h += `<tr><td>${x.s}</td><td>${x.rank}<span class="muted"> / ${x.n}</span>${medal(x.rank)}</td><td class="n">${x.pts}</td><td class="evs">${evs}</td></tr>`;
+        });
+        h += `</tbody></table><div class="note">Season points = best ${se[0] ? se[0].best : 3} results of the season (as in the official EGP ranking of that year).</div></div>`;
+    }
+    (c.nc || []).forEach(n => {
+        h += `<div class="panel"><h3>National champion of ${esc(n.c)} &middot; ${n.n}&times;</h3><div class="years">${esc(n.years)}</div></div>`;
+    });
+    return h + `</div>`;
+}
+
 function render(d) {
     document.title = `${d.n} - World Othello Rating`;
     const s = d.std, x = d.xot;
@@ -85,6 +140,7 @@ function render(d) {
 <div class="more">${x.active ? `<a href="${XOT_URL}#player=${d.id}">Show in the XOT list &rarr;</a>` : ''}</div></div>`
       : `<div class="card xot"><div class="label">XOT rating</div><div class="note" style="margin-top:10px">No XOT games.</div></div>`;
     h += `</div>`;
+    h += champsHtml(d);
 
     // Graph
     h += `<h2>Rating history</h2><div class="panel"><div class="toggle" id="gt">
