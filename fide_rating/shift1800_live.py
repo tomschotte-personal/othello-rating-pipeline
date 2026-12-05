@@ -30,7 +30,7 @@ from world_fide import (
 )
 
 PROJECT = os.path.dirname(BASE)
-BASELINE_DATE = datetime(2026, 10, 31)
+BASELINE_DATE = datetime(2026, 11, 30)
 
 
 _DIRECT_ROUNDS_JS = """async ([tid, rounds]) => {
