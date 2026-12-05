@@ -1,0 +1,82 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Tournament - World Othello Rating</title>
+<link rel="stylesheet" href="site.css">
+</head>
+<body>
+<div class="container">
+<nav class="site-nav">
+  <a href="https://tomschotte-personal.github.io/worldothellorating/">Standard rating</a>
+  <a href="https://tomschotte-personal.github.io/worldothelloratingxot/">XOT rating</a>
+  <a href="https://tomschotte-personal.github.io/worldothellorating/ratings.html">How the ratings work</a>
+</nav>
+<div id="app"><div class="missing">Loading...</div></div>
+</div>
+<script>
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+let IDX = {players: [], tournaments: [], iso2: {}};
+const flag = c => { const i = IDX.iso2[c]; return i ? `<img class="flag" src="https://flagcdn.com/16x12/${i.toLowerCase()}.png" alt="${c}">` : ''; };
+const flagBig = c => { const i = IDX.iso2[c]; return i ? `<img class="flag" src="https://flagcdn.com/40x30/${i.toLowerCase()}.png" alt="${c}">` : ''; };
+const signed = (v, d = 1) => v == null ? '' : `<span class="${v > 0.05 ? 'up' : v < -0.05 ? 'down' : 'flat'}">${v > 0 ? '+' : ''}${v.toFixed(d)}</span>`;
+const pLink = (id, n) => IDX.all || IDX.players.includes(id) ? `<a href="player.html?id=${id}">${esc(n)}</a>` : esc(n);
+const tLink = (t, n) => IDX.all || IDX.tournaments.includes(t) ? `<a href="tournament.html?t=${encodeURIComponent(t)}">${esc(n)}</a>` : esc(n);
+const MEDALS = {1: '🥇', 2: '🥈', 3: '🥉'};
+const medal = pl => MEDALS[pl] ? `<span class="medal" title="Place ${pl}">${MEDALS[pl]}</span>` : '';
+const COUNTRY3 = {BE: 'BEL', NL: 'NLD', FR: 'FRA', DE: 'DEU', GB: 'GBR', JP: 'JPN', US: 'USA', IT: 'ITA', ES: 'ESP', SE: 'SWE', NO: 'NOR', DK: 'DNK', FI: 'FIN', CZ: 'CZE', PL: 'POL', CN: 'CHN'};
+const linkLabel = u => /flipthedisc/.test(u) ? 'FlipTheDisc' : /worldothello/.test(u) ? 'WOF results' : /othello\.gr\.jp/.test(u) ? 'JOA results' : 'Source';
+
+function nav(label, r, right) {
+    return `<div class="panel${right ? ' r' : ''}"><span>${label}</span>${r ? `${right ? '' : '&larr; '}${tLink(r[0], r[1])} <span style="display:inline;text-transform:none">${r[2]}</span>${right ? ' &rarr;' : ''}` : '<span style="display:inline;text-transform:none">none</span>'}</div>`;
+}
+
+function render(d) {
+    document.title = `${d.n} - World Othello Rating`;
+    const cc = COUNTRY3[d.c] || d.c;
+    let h = `<h1>${flagBig(cc)} ${esc(d.n)}</h1>
+<div class="sub"><b>${d.d}</b> &middot; ${esc(cc)} <span class="links" style="margin-left:8px">${d.links.map(u => `<a href="${esc(u)}" target="_blank" rel="noopener">${linkLabel(u)}</a>`).join('')}</span></div>
+<div class="stats">
+ <div><div class="label">Players</div><div class="value">${d.np}</div></div>
+ <div><div class="label">Rounds</div><div class="value">${d.nr || '-'}</div></div>
+ <div><div class="label">Games</div><div class="value">${d.ng}</div></div>
+ <div><div class="label">Average rating</div><div class="value">${d.avg ?? '-'}</div></div>
+</div>
+<div class="tnav">${nav('Previous edition', d.prev)}${nav('Next edition', d.next, true)}${nav('Previous tournament', d.tprev)}${nav('Next tournament', d.tnext, true)}</div>
+<h2>Final standings</h2>
+<table><thead><tr><th class="n">#</th><th>Player</th><th>Country</th>${d.champ ? '<th class="n">Swiss</th>' : ''}<th class="n">${d.champ ? 'Total' : 'Score'}</th><th class="n">Discs</th><th class="n">Games</th>
+<th class="n hide-s">Rating</th><th class="n hide-s">Perf.</th><th class="n">&Delta;</th></tr></thead><tbody>`;
+    d.st.forEach(p => {
+        h += `<tr><td class="n">${p.pl}</td><td>${pLink(p.id, p.n)}${medal(p.pl)}</td><td>${flag(p.c)} <span style="font-size:11px;color:#718096;font-family:monospace">${esc(p.c)}</span></td>
+${d.champ ? `<td class="n"><b>${p.sw ?? ''}</b></td>` : ''}<td class="n">${d.champ ? p.sc : '<b>' + p.sc + '</b>'}</td><td class="n">${p.ds}</td><td class="n">${p.g}</td>
+<td class="n hide-s">${p.r0 != null ? p.r0.toFixed(0) : ''}</td><td class="n hide-s">${p.pf ?? ''}</td><td class="n">${p.dr != null ? signed(p.dr) : ''}</td></tr>`;
+    });
+    h += `</tbody></table>`;
+    if (d.champ) h += `<div class="note">Places are the official ones: the final stage decides the top places, and players with the same Swiss score outside it share their place. Swiss = score in the Swiss rounds; Total = all games incl. the final stage.</div>`;
+    if (d.d < d.calc_from) h += `<div class="note">Rating calculations are shown for tournaments from ${d.calc_from.slice(0, 4)}.</div>`;
+    else h += `<div class="note">Rating = rating before the tournament; Perf. = performance rating; &Delta; = rating change. Players in their first 9 games have no change yet.</div>`;
+
+    const named = d.rounds.some(r => r.r);
+    h += `<h2>${named ? 'Rounds' : 'Games'}</h2><div class="rounds">`;
+    d.rounds.forEach(r => {
+        h += `<div class="panel"><h3>${r.r ? 'Round ' + r.r : 'Games'}</h3><table>`;
+        r.g.forEach(g => {
+            const wa = g.op === '>', wb = g.op === '<';
+            h += `<tr><td class="${wa ? 'win' : ''}">${pLink(g.a, d.names[g.a] || g.a)}</td>
+<td class="sc">${g.da != null ? g.da + ' - ' + g.db : (wa ? '1 - 0' : wb ? '0 - 1' : '&frac12; - &frac12;')}</td>
+<td class="${wb ? 'win' : ''}" style="text-align:right">${pLink(g.b, d.names[g.b] || g.b)}</td></tr>`;
+        });
+        h += `</table></div>`;
+    });
+    h += `</div><div class="note">The first player of each pairing had black.</div>`;
+    document.getElementById('app').innerHTML = h;
+}
+
+const t = new URLSearchParams(location.search).get('t');
+fetch('data/index.json').then(r => r.json()).then(ix => { IDX = ix; return fetch(`data/tournaments/${encodeURIComponent(t)}.json`); })
+    .then(r => { if (!r.ok) throw 0; return r.json(); }).then(render)
+    .catch(() => { document.getElementById('app').innerHTML = '<div class="missing">No page for this tournament yet.</div>'; });
+</script>
+</body>
+</html>

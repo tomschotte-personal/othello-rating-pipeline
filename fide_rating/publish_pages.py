@@ -95,18 +95,31 @@ def main():
     # reset so they survive it. Canonical source: fide_rating/champions.html
     # (regenerated from NC.xlsx by the National Champions rebuild flow).
     import shutil
+    SITE_FILES = ['player.html', 'tournament.html', 'site.css', 'tournaments.html']
     for extra in ['champions.html', 'ratings.html']:
         src = os.path.join(BASE, extra)
         if os.path.exists(src):
             shutil.copy2(src, os.path.join(PAGES, extra))
-    status = run('git status --porcelain index.html champions.html ratings.html', PAGES, check=False)
+    # Player and tournament pages (built by site_build.py at the month close):
+    # the templates plus data/ are mirrored from fide_rating/site.
+    site = os.path.join(BASE, 'site')
+    if os.path.isdir(os.path.join(site, 'data')):
+        for f in SITE_FILES:
+            if os.path.exists(os.path.join(site, f)):
+                shutil.copy2(os.path.join(site, f), os.path.join(PAGES, f))
+        shutil.rmtree(os.path.join(PAGES, 'data'), ignore_errors=True)
+        shutil.copytree(os.path.join(site, 'data'), os.path.join(PAGES, 'data'))
+    tracked = 'index.html champions.html ratings.html ' + ' '.join(SITE_FILES) + ' data'
+    status = run(f'git status --porcelain {tracked}', PAGES, check=False)
     if not status:
         print('No content change - nothing to publish.')
         return
     run('git add index.html', PAGES)
-    for extra in ['champions.html', 'ratings.html']:
+    for extra in ['champions.html', 'ratings.html'] + SITE_FILES:
         if os.path.exists(os.path.join(PAGES, extra)):
             run(f'git add {extra}', PAGES)
+    if os.path.isdir(os.path.join(PAGES, 'data')):
+        run('git add -A data', PAGES)
     run(f'git commit -m "{msg}"', PAGES)
     run('git push origin main', PAGES)
     print('Published.')

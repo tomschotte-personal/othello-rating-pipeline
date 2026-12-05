@@ -62,7 +62,7 @@ jobs:
           echo "$DEPLOY_KEY" > ~/.ssh/id_ed25519
           chmod 600 ~/.ssh/id_ed25519
           ssh-keyscan github.com >> ~/.ssh/known_hosts
-          git clone git@github.com:tomschotte-personal/worldothellorating.git fide_rating/pages
+          git clone --depth 1 git@github.com:tomschotte-personal/worldothellorating.git fide_rating/pages
 
       - name: Recompute and publish
         if: steps.rec.outputs.converted != '0'

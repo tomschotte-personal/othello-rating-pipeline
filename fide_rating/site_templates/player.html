@@ -1,0 +1,165 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Player - World Othello Rating</title>
+<link rel="stylesheet" href="site.css">
+</head>
+<body>
+<div class="container">
+<nav class="site-nav">
+  <a href="https://tomschotte-personal.github.io/worldothellorating/">Standard rating</a>
+  <a href="https://tomschotte-personal.github.io/worldothelloratingxot/">XOT rating</a>
+  <a href="https://tomschotte-personal.github.io/worldothellorating/ratings.html">How the ratings work</a>
+</nav>
+<div id="app"><div class="missing">Loading...</div></div>
+</div>
+<script>
+const MAIN_URL = 'https://tomschotte-personal.github.io/worldothellorating/';
+const XOT_URL = 'https://tomschotte-personal.github.io/worldothelloratingxot/';
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+let IDX = {players: [], tournaments: [], iso2: {}};
+const flag = c => { const i = IDX.iso2[c]; return i ? `<img class="flag" src="https://flagcdn.com/16x12/${i.toLowerCase()}.png" alt="${c}">` : ''; };
+const flagBig = c => { const i = IDX.iso2[c]; return i ? `<img class="flag" src="https://flagcdn.com/40x30/${i.toLowerCase()}.png" alt="${c}">` : ''; };
+const signed = (v, d = 1) => v == null ? '' : `<span class="${v > 0.05 ? 'up' : v < -0.05 ? 'down' : 'flat'}">${v > 0 ? '+' : ''}${v.toFixed(d)}</span>`;
+const pct = (s, g) => g ? (100 * s / g).toFixed(0) + '%' : '';
+const pLink = (id, n) => IDX.all || IDX.players.includes(id) ? `<a href="player.html?id=${id}">${esc(n)}</a>` : esc(n);
+const tLink = (t, n) => IDX.all || IDX.tournaments.includes(t) ? `<a href="tournament.html?t=${encodeURIComponent(t)}">${esc(n)}</a>` : esc(n);
+const MEDALS = {1: '🥇', 2: '🥈', 3: '🥉'};
+const medal = pl => MEDALS[pl] ? `<span class="medal" title="Place ${pl}">${MEDALS[pl]}</span>` : '';
+const res = s => s === 1 ? '<span class="res-w">W</span>' : s === 0 ? '<span class="res-l">L</span>' : '<span class="res-d">D</span>';
+
+function chart(points, opts) {
+    // points: [[isoDate, rating, label]]
+    if (!points.length) return '<div class="note">No rating history in this period.</div>';
+    const W = 1140, H = 230, L = 46, R = 14, T = 14, B = 26;
+    const xs = points.map(p => Date.parse(p[0])), ys = points.map(p => p[1]);
+    const x0 = Math.min(...xs), x1 = Math.max(...xs) || x0 + 1;
+    let y0 = Math.min(...ys), y1 = Math.max(...ys);
+    const pad = Math.max(10, (y1 - y0) * 0.08); y0 -= pad; y1 += pad;
+    const X = v => L + (x1 === x0 ? (W - L - R) / 2 : (v - x0) / (x1 - x0) * (W - L - R));
+    const Y = v => T + (y1 - v) / (y1 - y0) * (H - T - B);
+    let g = '';
+    const step = [10, 20, 25, 50, 100, 200].find(s => (y1 - y0) / s <= 6) || 200;
+    for (let v = Math.ceil(y0 / step) * step; v <= y1; v += step)
+        g += `<line class="grid" x1="${L}" x2="${W - R}" y1="${Y(v)}" y2="${Y(v)}"/><text class="axis" x="${L - 6}" y="${Y(v) + 3}" text-anchor="end">${v}</text>`;
+    const ya = new Date(x0).getFullYear(), yb = new Date(x1).getFullYear();
+    const ystep = Math.max(1, Math.ceil((yb - ya) / 12));
+    for (let y = ya + 1; y <= yb; y += ystep) {
+        const xv = X(Date.UTC(y, 0, 1));
+        g += `<line class="grid" x1="${xv}" x2="${xv}" y1="${T}" y2="${H - B}"/><text class="axis" x="${xv}" y="${H - 8}" text-anchor="middle">${y}</text>`;
+    }
+    const path = points.map((p, i) => `${i ? 'L' : 'M'}${X(xs[i]).toFixed(1)},${Y(p[1]).toFixed(1)}`).join('');
+    const dots = points.map((p, i) => `<circle cx="${X(xs[i]).toFixed(1)}" cy="${Y(p[1]).toFixed(1)}" r="${points.length > 120 ? 1.6 : 2.6}" fill="${opts.color}"><title>${p[0]}  ${p[1].toFixed(0)}${p[2] ? '  ' + esc(p[2]) : ''}</title></circle>`).join('');
+    return `<svg viewBox="0 0 ${W} ${H}" width="100%">${g}<path d="${path}" fill="none" stroke="${opts.color}" stroke-width="1.6"/>${dots}</svg>`;
+}
+
+function render(d) {
+    document.title = `${d.n} - World Othello Rating`;
+    const s = d.std, x = d.xot;
+    const tname = t => (IDX.names && IDX.names[t]) || t.replace(/^\d{8}_/, '').replace(/_/g, ' ');
+    let h = `<h1>${flagBig(d.c)} ${esc(d.n)}</h1>
+<div class="sub"><b>${esc(d.c)}</b> &middot; WOF id ${d.id} &middot; first rated tournament <b>${d.first ? d.first[0].slice(0, 4) : '?'}</b>
+ &middot; <b>${d.nt}</b> tournaments &middot; <b>${d.ng}</b> games (${d.w} W / ${d.dr_} D / ${d.l} L, ${pct(d.w + d.dr_ / 2, d.ng)})</div>
+<div class="cards">`;
+    if (s) h += `<div class="card"><div class="label">Standard rating</div>
+<div class="big">${s.r.toFixed(0)}${s.prov ? '<span class="prov">prov</span>' : ''}${s.active ? '' : '<span class="inactive">inactive</span>'}</div>
+<div class="grid">
+ <div><span>World rank</span><b>${s.rw ?? '-'}</b></div>
+ <div><span>${esc(s.cont || 'Continent')}</span><b>${s.rc ?? '-'}</b></div>
+ <div><span>${esc(d.c)}</span><b>${s.rk ?? '-'}</b></div>
+ <div><span>Peak (since ${d.calc_from.slice(0, 4)})</span><b>${s.peak ? s.peak[0].toFixed(0) : '-'}</b>${s.peak ? `<span>${s.peak[1]}</span>` : ''}</div>
+ <div><span>Rated games</span><b>${s.g ?? d.ng}</b></div>
+ <div><span>Last played</span><b style="font-size:13px">${s.last || '-'}</b></div>
+</div>
+<div class="more">${s.active ? `<a href="${MAIN_URL}#player=${d.id}">Show in the standard list &rarr;</a>` : 'Not in the current list: no game in the last 38 months.'}</div></div>`;
+    h += x ? `<div class="card xot"><div class="label">XOT rating</div>
+<div class="big">${x.r.toFixed(0)}${x.prov ? '<span class="prov">prov</span>' : ''}${x.active ? '' : '<span class="inactive">inactive</span>'}</div>
+<div class="grid">
+ <div><span>XOT rank</span><b>${x.rank ?? '-'}</b></div>
+ <div><span>XOT games</span><b>${x.g}</b></div>
+ <div><span>XOT tournaments</span><b>${x.nt}</b></div>
+ <div><span>Last played</span><b style="font-size:13px">${x.last || '-'}</b></div>
+</div>
+<div class="more">${x.active ? `<a href="${XOT_URL}#player=${d.id}">Show in the XOT list &rarr;</a>` : ''}</div></div>`
+      : `<div class="card xot"><div class="label">XOT rating</div><div class="note" style="margin-top:10px">No XOT games.</div></div>`;
+    h += `</div>`;
+
+    // Graph
+    h += `<h2>Rating history</h2><div class="panel"><div class="toggle" id="gt">
+<button class="on" data-k="std">Standard</button>${x && x.hist.length ? '<button data-k="xot" class="x">XOT</button>' : ''}</div>
+<div id="graph"></div><div class="note" id="gnote"></div></div>`;
+
+    // Years
+    h += `<h2>Results per year</h2>
+<table id="years"><thead><tr><th>Year</th><th class="n">Tourn.</th><th class="n">Games</th><th class="n">W-D-L</th><th class="n">Score</th>
+<th class="n hide-s">Perf.</th><th class="n hide-s">Rating</th><th class="n">&Delta;</th></tr></thead><tbody>`;
+    d.years.forEach((y, yi) => {
+        const sc = y.w + y.dr_ / 2;
+        h += `<tr class="yr" data-y="${yi}"><td><span class="caret">&#9656;</span>${y.y}</td><td class="n">${y.nt}</td><td class="n">${y.g}</td>
+<td class="n">${y.w}-${y.dr_}-${y.l}</td><td class="n">${sc} (${pct(sc, y.g)})</td><td class="n hide-s">${y.pf ?? ''}</td>
+<td class="n hide-s">${y.r0 != null ? y.r0.toFixed(0) + ' &rarr; ' + y.r1.toFixed(0) : ''}</td>
+<td class="n">${y.r0 != null ? signed(y.r1 - y.r0) : ''}</td></tr>`;
+    });
+    h += `</tbody></table><div class="note">Click a year for its tournaments, and a tournament for its games. Rating calculations per game are shown from ${d.calc_from.slice(0, 4)}. Data up to the ${d.built} month close.</div>`;
+    document.getElementById('app').innerHTML = h;
+
+    // graph toggle
+    const draw = k => {
+        document.querySelectorAll('#gt button').forEach(b => b.classList.toggle('on', b.dataset.k === k));
+        if (k === 'std') {
+            document.getElementById('graph').innerHTML = chart(d.graph.map(p => [p[0], p[1], p[2]]), {color: '#4299e1'});
+            document.getElementById('gnote').textContent = `Rating after each tournament since ${d.calc_from.slice(0, 4)}. Hover a point for details.`;
+        } else {
+            document.getElementById('graph').innerHTML = chart(x.hist.map(p => [p[0], p[1], 'month end']), {color: '#319795'});
+            document.getElementById('gnote').textContent = 'XOT rating at each month end since December 2023.';
+        }
+    };
+    document.querySelectorAll('#gt button').forEach(b => b.addEventListener('click', () => draw(b.dataset.k)));
+    draw('std');
+
+    // expanders
+    const tb = document.querySelector('#years tbody');
+    tb.addEventListener('click', e => {
+        const tr = e.target.closest('tr');
+        if (!tr || e.target.closest('a')) return;
+        if (tr.classList.contains('yr')) toggleYear(tr, d.years[+tr.dataset.y]);
+        else if (tr.classList.contains('tr')) toggleT(tr, d.years[+tr.dataset.y].ts[+tr.dataset.t]);
+    });
+    function toggleYear(tr, y) {
+        const open = tr.classList.toggle('open');
+        tr.querySelector('.caret').innerHTML = open ? '&#9662;' : '&#9656;';
+        let n = tr.nextElementSibling;
+        while (n && !n.classList.contains('yr')) { const m = n.nextElementSibling; n.remove(); n = m; }
+        if (!open) return;
+        const rows = y.ts.map((t, ti) => `<tr class="tr" data-y="${tr.dataset.y}" data-t="${ti}"><td><span class="caret">&#9656;</span>${t.d.slice(5)} ${tLink(t.t, t.n)} ${flag(t.c)}${medal(t.pl)}</td>
+<td class="n">${t.pl ? t.pl + '/' + t.np : ''}</td><td class="n">${t.g}</td><td class="n">${t.w}-${t.dr_}-${t.l}</td><td class="n">${t.sc}</td>
+<td class="n hide-s">${t.pf ?? ''}</td><td class="n hide-s">${t.r0 != null ? t.r0.toFixed(0) : ''}</td><td class="n">${t.dr != null ? signed(t.dr) : ''}</td></tr>`).join('');
+        tr.insertAdjacentHTML('afterend', rows);
+    }
+    function toggleT(tr, t) {
+        const open = tr.classList.toggle('open');
+        tr.querySelector('.caret').innerHTML = open ? '&#9662;' : '&#9656;';
+        let n = tr.nextElementSibling;
+        while (n && n.classList.contains('gm')) { const m = n.nextElementSibling; n.remove(); n = m; }
+        if (!open) return;
+        const head = `<tr class="gm"><td style="color:#718096">Round &middot; opponent</td><td class="n" style="color:#718096">Opp.</td><td class="n" style="color:#718096">Discs</td><td class="n" style="color:#718096">Res.</td><td class="n" style="color:#718096">Exp.</td><td class="n hide-s" style="color:#718096">K</td><td class="n hide-s" style="color:#718096">Own</td><td class="n" style="color:#718096">&Delta;</td></tr>`;
+        const rows = t.games.map(g => `<tr class="gm"><td>${g.rd ? 'R' + g.rd + ' ' : ''}${g.col === 'B' ? '&#9679;' : '&#9675;'} ${pLink(g.o, (d.on[g.o] || ['#' + g.o])[0])} ${flag((d.on[g.o] || [])[1])}</td>
+<td class="n">${g.ro != null ? g.ro.toFixed(0) : ''}</td><td class="n">${g.dm != null ? g.dm + '-' + g.do : ''}</td><td class="n">${res(g.s)}</td>
+<td class="n">${g.e != null ? g.e.toFixed(2) : ''}</td><td class="n hide-s">${g.k != null ? (g.k || '-') : ''}</td><td class="n hide-s">${g.rm != null ? g.rm.toFixed(0) : ''}</td>
+<td class="n">${g.dr != null ? signed(g.dr, 1) : ''}</td></tr>`).join('');
+        tr.insertAdjacentHTML('afterend', head + rows);
+    }
+    // open the newest year
+    const first = tb.querySelector('tr.yr');
+    if (first) toggleYear(first, d.years[0]);
+}
+
+const id = new URLSearchParams(location.search).get('id');
+fetch('data/index.json').then(r => r.json()).then(ix => { IDX = ix; return fetch(`data/players/${id}.json`); })
+    .then(r => { if (!r.ok) throw 0; return r.json(); }).then(render)
+    .catch(() => { document.getElementById('app').innerHTML = '<div class="missing">No page for this player yet.</div>'; });
+</script>
+</body>
+</html>

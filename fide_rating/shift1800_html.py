@@ -449,6 +449,7 @@ SITE = {
     'other_ids': None if other_ids is None else sorted(other_ids),
     'store': 'wor-xot-' if XOT else 'wor-',
     'head': '#1d4044' if XOT else '#2d3748',
+    'player_url': MAIN_URL + 'player.html',
 }
 site_json = json.dumps(SITE, separators=(',', ':'))
 page_title = 'World Othello XOT Rating' if XOT else 'World Othello Rating'
@@ -487,6 +488,8 @@ body {{ font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans
               color: var(--head); background: var(--card); border: 1px solid #cbd5e0; }}
 .site-nav a:hover {{ border-color: var(--accent); }}
 .site-nav a.cur {{ background: var(--head); color: white; border-color: var(--head); font-weight: 600; }}
+.pname {{ color: inherit; text-decoration: none; }}
+.pname:hover {{ color: var(--accent); text-decoration: underline; }}
 .xlink {{ display: inline-block; margin-left: 6px; padding: 0 5px; border: 1px solid #cbd5e0; border-radius: 4px;
           font-size: 9px; font-weight: 700; color: #4a5568; text-decoration: none; vertical-align: middle; }}
 .xlink:hover {{ background: var(--accent); border-color: var(--accent); color: white; }}
@@ -1104,7 +1107,7 @@ function render() {{
             `<td class="rating">${{p.r.toFixed(0)}}</td>` +
             diff +
             `<td>${{flag(p.c)}} <span class="cc">${{p.c}}</span></td>` +
-            `<td class="name-cell">${{fullName}} ${{prov}}${{buildChart(p.id, fullName)}}</td>` +
+            `<td class="name-cell"><a class="pname" href="${{SITE.player_url}}?id=${{p.id}}">${{fullName}}</a> ${{prov}}${{buildChart(p.id, fullName)}}</td>` +
             `<td class="t-col">${{tBadges}}</td>` +
             `<td class="num">${{p.g}}</td>` +
             `<td class="num">${{p.l}}</td></tr>`
