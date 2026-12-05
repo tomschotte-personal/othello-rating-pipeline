@@ -11,6 +11,9 @@
 <nav class="site-nav">
   <a href="https://tomschotte-personal.github.io/worldothellorating/">Standard rating</a>
   <a href="https://tomschotte-personal.github.io/worldothelloratingxot/">XOT rating</a>
+  <a href="https://tomschotte-personal.github.io/worldothellorating/tournaments.html">Tournaments</a>
+  <a href="https://tomschotte-personal.github.io/worldothellorating/championships.html">Championships</a>
+  <a href="https://tomschotte-personal.github.io/worldothellorating/champions.html">National champions</a>
   <a href="https://tomschotte-personal.github.io/worldothellorating/ratings.html">How the ratings work</a>
 </nav>
 <div id="app"><div class="missing">Loading...</div></div>
@@ -56,7 +59,7 @@ function chart(points, opts) {
 }
 
 
-function placeTxt(p0, p1) { return p0 == null ? '' : (p0 === p1 ? String(p0) : `${p0}-${p1}`); }
+function placeTxt(p0, p1) { return p0 == null ? '' : (p0 === p1 || p1 == null ? String(p0) : `<span title="Shared place ${p0}-${p1}">${p0}=</span>`); }
 function champsHtml(d) {
     const c = d.champs;
     if (!c || (!c.ch.length && !c.egp && !c.nc)) return '';

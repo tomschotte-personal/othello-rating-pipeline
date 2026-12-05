@@ -11,6 +11,9 @@
 <nav class="site-nav">
   <a href="https://tomschotte-personal.github.io/worldothellorating/">Standard rating</a>
   <a href="https://tomschotte-personal.github.io/worldothelloratingxot/">XOT rating</a>
+  <a href="https://tomschotte-personal.github.io/worldothellorating/tournaments.html">Tournaments</a>
+  <a href="https://tomschotte-personal.github.io/worldothellorating/championships.html">Championships</a>
+  <a href="https://tomschotte-personal.github.io/worldothellorating/champions.html">National champions</a>
   <a href="https://tomschotte-personal.github.io/worldothellorating/ratings.html">How the ratings work</a>
 </nav>
 <div id="app"><div class="missing">Loading...</div></div>
@@ -48,12 +51,12 @@ function render(d) {
 <table><thead><tr><th class="n">#</th><th>Player</th><th>Country</th>${d.champ ? '<th class="n">Swiss</th>' : ''}<th class="n">${d.champ ? 'Total' : 'Score'}</th><th class="n">Discs</th><th class="n">Games</th>
 <th class="n hide-s">Rating</th><th class="n hide-s">Perf.</th><th class="n">&Delta;</th></tr></thead><tbody>`;
     d.st.forEach(p => {
-        h += `<tr><td class="n">${p.pl}</td><td>${pLink(p.id, p.n)}${medal(p.pl)}</td><td>${flag(p.c)} <span style="font-size:11px;color:#718096;font-family:monospace">${esc(p.c)}</span></td>
+        h += `<tr><td class="n"${p.pt ? ` title="Shared place ${p.pl}-${p.pt}"` : ''}>${p.pl}${p.pt ? '<span class="muted">=</span>' : ''}</td><td>${pLink(p.id, p.n)}${medal(p.pl)}</td><td>${flag(p.c)} <span style="font-size:11px;color:#718096;font-family:monospace">${esc(p.c)}</span></td>
 ${d.champ ? `<td class="n"><b>${p.sw ?? ''}</b></td>` : ''}<td class="n">${d.champ ? p.sc : '<b>' + p.sc + '</b>'}</td><td class="n">${p.ds}</td><td class="n">${p.g}</td>
 <td class="n hide-s">${p.r0 != null ? p.r0.toFixed(0) : ''}</td><td class="n hide-s">${p.pf ?? ''}</td><td class="n">${p.dr != null ? signed(p.dr) : ''}</td></tr>`;
     });
     h += `</tbody></table>`;
-    if (d.champ) h += `<div class="note">Places are the official ones: the final stage decides the top places, and players with the same Swiss score outside it share their place. Swiss = score in the Swiss rounds; Total = all games incl. the final stage.</div>`;
+    if (d.champ) h += `<div class="note">Places are the official ones: the final stage decides the top places; outside it, players with the same Swiss score share their place (marked =, e.g. 32= for places 32-45). Swiss = score in the Swiss rounds; Total = all games incl. the final stage.</div>`;
     if (d.d < d.calc_from) h += `<div class="note">Rating calculations are shown for tournaments from ${d.calc_from.slice(0, 4)}.</div>`;
     else h += `<div class="note">Rating = rating before the tournament; Perf. = performance rating; &Delta; = rating change. Players in their first 9 games have no change yet.</div>`;
 

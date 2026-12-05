@@ -14,6 +14,7 @@ site/data/index.json (which pages exist, so pages only link to built pages).
 """
 import argparse
 import ast
+import csv
 import glob
 import json
 import math
@@ -21,7 +22,7 @@ import os
 import re
 import sys
 from collections import defaultdict
-from datetime import datetime
+from datetime import datetime, timedelta
 
 BASE = os.path.dirname(os.path.abspath(__file__))
 PROJECT = os.path.dirname(BASE)
@@ -153,6 +154,55 @@ def champ_standings(stem):
 
 
 EGP_DIR = os.path.join(PROJECT, 'egp')
+_EGP = None
+_M = 'https://tomschotte-personal.github.io/worldothellorating/'
+SITE_NAV = ('<nav class="site-nav">' + ''.join(f'<a href="{u}">{t}</a>' for u, t in [
+    (_M, 'Standard rating'), ('https://tomschotte-personal.github.io/worldothelloratingxot/', 'XOT rating'),
+    ('tournaments.html', 'Tournaments'), (_M + 'championships.html', 'Championships'),
+    (_M + 'champions.html', 'National champions'), (_M + 'ratings.html', 'How the ratings work')]) + '</nav>')
+_EGPK = {}
+
+
+def egp_places(stem):
+    """Official (shared) places of an EGP event from egp_results.csv, or None.
+    {pid: (place, place_to, score)}; the event is found by date + 'egp'/'grand prix'/city in the stem."""
+    global _EGP
+    if _EGP is None:
+        _EGP = {}
+        path = os.path.join(EGP_DIR, 'egp_results.csv')
+        if os.path.exists(path):
+            stems = [os.path.basename(f)[:-4] for f in glob.glob(os.path.join(PROJECT, 'wof_results', '*', '*.ELO'))]
+            ev = defaultdict(dict)
+            for r in csv.DictReader(open(path, encoding='utf-8')):
+                if r['place'] and r['wof_id']:
+                    ev[(r['date'], r['city'])][int(r['wof_id'])] = (
+                        int(r['place']), int(r['place_to'] or r['place']), float(r['score']) if r['score'] else None)
+            files = {os.path.basename(f)[:-4]: f for f in glob.glob(os.path.join(PROJECT, 'wof_results', '*', '*.ELO'))}
+            bydate = defaultdict(list)
+            for t in files:
+                if t[:8].isdigit() and not re.search(r'(?i)xot|women|youth|junior|team', t):
+                    bydate[t[:8]].append(t)
+            for (d, city), pl in ev.items():
+                # EGP dates in egp_results are often the last day; the file the first: +-3 days,
+                # pick the file whose players overlap most (at least 60% of the EGP field).
+                d0 = datetime.strptime(d, '%Y%m%d')
+                cands = [t for k in range(-3, 4) for t in bydate.get((d0 + timedelta(days=k)).strftime('%Y%m%d'), [])]
+                best, bo = None, 0
+                for t in cands:
+                    ids = set(int(x) for x in re.findall(r'\d+', open(files[t], encoding='utf-8', errors='replace').read()))
+                    o = len(ids & set(pl)) / len(pl)
+                    if o > bo:
+                        best, bo = t, o
+                if best and bo >= 0.6:
+                    _EGP[best] = pl
+                    _EGPK[(d, city)] = best
+    return _EGP.get(stem)
+
+
+def official_places(stem):
+    """WOC/EOC/APOC (champs_data) or EGP (egp_results) official places, shared outside
+    the final stage; None for other tournaments (they keep exact places)."""
+    return champ_standings(stem) or egp_places(stem)
 NC_HTML = os.path.join(BASE, 'champions.html')
 CH_KINDS = ['woc', 'eoc', 'apoc', 'naoc', 'saoc', 'panam', 'waoc', 'aoc']
 
@@ -213,7 +263,8 @@ def championships_index(stems_by_year, name_index):
             if e['egp'] is None:
                 e['egp'] = {'ev': [], 'se': []}
             d = r['date']
-            stem = next((t for t in stems_by_year.get(int(d[:4]), []) if t.startswith(d) and 'egp' in t.lower()), None)
+            egp_places('')
+            stem = _EGPK.get((d, r['city']))
             e['egp']['ev'].append(dict(s=r['season'], d=f'{d[:4]}-{d[4:6]}-{d[6:]}', city=r['city'],
                                        p0=int(r['place']) if r['place'] else None,
                                        p1=int(r['place_to'] or r['place'] or 0) or None,
@@ -221,10 +272,13 @@ def championships_index(stems_by_year, name_index):
         for season, pl in per_season.items():
             n = best.get(season, 3)
             tot = {pid: sum(sorted(v, reverse=True)[:n]) for pid, v in pl.items()}
-            order = sorted(tot.items(), key=lambda kv: -kv[1])
+            # tie-break on equal best-N totals: the next results (N+1th, N+2th, ...) decide
+            # (2016: Tom = Takuji Kashiwabara on best 4, Takuji won on the 5th result)
+            tb = {pid: tuple(sorted(v, reverse=True)[n:]) + (0,) * 30 for pid, v in pl.items()}
+            order = sorted(tot.items(), key=lambda kv: (-kv[1], tuple(-x for x in tb[kv[0]])))
             rank = 0
             for i, (pid, t) in enumerate(order):
-                if i == 0 or t != order[i - 1][1]:
+                if i == 0 or (t, tb[pid]) != (order[i - 1][1], tb[order[i - 1][0]]):
                     rank = i + 1
                 out[pid]['egp']['se'].append(dict(s=season, pts=t, rank=rank, n=len(order), best=n))
     # National titles: champions.html DATA (names only), matched on name AND country
@@ -489,9 +543,9 @@ def main():
                 st = standings(m)
                 n_pl = len(st)
                 place = next((x['place'] for x in st if x['id'] == pid), None)
-                ch = champ_standings(t)
+                ch = official_places(t)
                 if ch and pid in ch:
-                    place = ch[pid][0] if ch[pid][0] == ch[pid][1] else f'{ch[pid][0]}-{ch[pid][1]}'
+                    place = ch[pid][0]          # shared place: '32' for 32-45, like WOF
                     n_pl = len(ch)
             w = sum(x['s'] == 1 for x in rows)
             d = sum(x['s'] == 0.5 for x in rows)
@@ -569,12 +623,14 @@ def main():
             if gr and 'rm' in gr[0]:
                 row.update(r0=gr[0]['rm'], dr=round(sum(x['dr'] for x in gr), 1), pf=perf(gr))
             rows.append(row)
-        ch = champ_standings(t)
+        ch = official_places(t)
         if ch:
             for r in rows:
                 if r['id'] in ch:
                     p0, p1, sw = ch[r['id']]
-                    r['pl'] = p0 if p0 == p1 else f'{p0}-{p1}'
+                    r['pl'] = p0
+                    if p1 != p0:
+                        r['pt'] = p1
                     r['sw'] = sw
                     r['_k'] = p0
             rows.sort(key=lambda r: (r.get('_k', 999), -r['sc']))
@@ -619,7 +675,7 @@ def main():
             for y, ts in by_y.items())
         open(os.path.join(SITE, 'tournaments.html'), 'w', encoding='utf-8').write(
             '<!DOCTYPE html><html lang="en"><head><meta charset="UTF-8"><title>All tournaments</title>'
-            '<link rel="stylesheet" href="site.css"></head><body><div class="container"><h1>All tournaments</h1>'
+            '<link rel="stylesheet" href="site.css"></head><body><div class="container">' + SITE_NAV.replace('href="tournaments.html"', 'href="tournaments.html" style="background:var(--head);color:#fff"') + '<h1>All tournaments</h1>'
             f'<div class="panel">{body}</div></div></body></html>')
         print(f'{len(players)} players, {len(tourn)} tournaments written')
         return
