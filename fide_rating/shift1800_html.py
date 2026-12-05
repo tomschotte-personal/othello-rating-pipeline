@@ -1104,7 +1104,7 @@ function render() {{
             `<td class="rating">${{p.r.toFixed(0)}}</td>` +
             diff +
             `<td>${{flag(p.c)}} <span class="cc">${{p.c}}</span></td>` +
-            `<td class="name-cell">${{fullName}} ${{prov}}${{xlink}}${{buildChart(p.id, fullName)}}</td>` +
+            `<td class="name-cell">${{fullName}} ${{prov}}${{buildChart(p.id, fullName)}}</td>` +
             `<td class="t-col">${{tBadges}}</td>` +
             `<td class="num">${{p.g}}</td>` +
             `<td class="num">${{p.l}}</td></tr>`
@@ -1220,7 +1220,7 @@ try {{
 
 // Deep link from the other list: #player=<id> shows that player.
 function jumpToPlayer() {{
-    const m = /player=(\d+)/.exec(location.hash);
+    const m = /player=([0-9]+)/.exec(location.hash);
     if (!m) return;
     const pid = +m[1];
     const notice = document.getElementById('notice');
