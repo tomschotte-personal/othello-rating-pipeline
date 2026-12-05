@@ -100,6 +100,10 @@ def main():
         src = os.path.join(BASE, extra)
         if os.path.exists(src):
             shutil.copy2(src, os.path.join(PAGES, extra))
+    # Championship statistics (WOC + confederation championships), built in champs/.
+    champs_src = os.path.join(os.path.dirname(BASE), 'champs', 'champs.html')
+    if os.path.exists(champs_src):
+        shutil.copy2(champs_src, os.path.join(PAGES, 'championships.html'))
     # Player and tournament pages (built by site_build.py at the month close):
     # the templates plus data/ are mirrored from fide_rating/site.
     site = os.path.join(BASE, 'site')
@@ -109,13 +113,13 @@ def main():
                 shutil.copy2(os.path.join(site, f), os.path.join(PAGES, f))
         shutil.rmtree(os.path.join(PAGES, 'data'), ignore_errors=True)
         shutil.copytree(os.path.join(site, 'data'), os.path.join(PAGES, 'data'))
-    tracked = 'index.html champions.html ratings.html ' + ' '.join(SITE_FILES) + ' data'
+    tracked = 'index.html champions.html ratings.html championships.html ' + ' '.join(SITE_FILES) + ' data'
     status = run(f'git status --porcelain {tracked}', PAGES, check=False)
     if not status:
         print('No content change - nothing to publish.')
         return
     run('git add index.html', PAGES)
-    for extra in ['champions.html', 'ratings.html'] + SITE_FILES:
+    for extra in ['champions.html', 'ratings.html', 'championships.html'] + SITE_FILES:
         if os.path.exists(os.path.join(PAGES, extra)):
             run(f'git add {extra}', PAGES)
     if os.path.isdir(os.path.join(PAGES, 'data')):
