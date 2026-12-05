@@ -78,7 +78,7 @@ function champsHtml(d) {
         });
     });
     if (c.egp) {
-        const sw = c.egp.se.filter(x => x.rank === 1).map(x => x.s);
+        const sw = c.egp.se.filter(x => x.rank === 1 && !x.run).map(x => x.s);
         if (sw.length) badges.push(`&#127942; European Grand Prix winner ${sw.join(', ')}`);
         const ew = c.egp.ev.filter(x => x.p0 === 1).length;
         if (ew) badges.push(`${ew}&times; EGP tournament winner`);
@@ -104,7 +104,7 @@ function champsHtml(d) {
         se.forEach(x => {
             const evs = c.egp.ev.filter(e => e.s === x.s).sort((a, b) => a.d.localeCompare(b.d))
                 .map(e => `${e.t ? tLink(e.t, e.city) : esc(e.city)} ${placeTxt(e.p0, e.p1)}${medal(e.p0 === e.p1 ? e.p0 : 0)}`).join(' &middot; ');
-            h += `<tr><td>${x.s}</td><td>${x.rank}<span class="muted"> / ${x.n}</span>${medal(x.rank)}</td><td class="n">${x.pts}<span class="muted" title="Sum of the best ${x.best} results of ${x.s}"> (best ${x.best})</span></td><td class="evs">${evs}</td></tr>`;
+            h += `<tr><td>${x.s}${x.run ? '<span class="muted"> (running)</span>' : ''}</td><td>${x.rank}<span class="muted"> / ${x.n}</span>${x.run ? '' : medal(x.rank)}</td><td class="n">${x.pts}<span class="muted" title="Sum of the best ${x.best} results of ${x.s}"> (best ${x.best})</span></td><td class="evs">${evs}</td></tr>`;
         });
         h += `</tbody></table><div class="note">Season points = sum of the best N results of that season; N changed over the years (3 to 6) and follows the official EGP ranking of each season.</div></div>`;
     }

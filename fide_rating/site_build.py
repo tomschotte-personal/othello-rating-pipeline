@@ -252,6 +252,7 @@ def championships_index(stems_by_year, name_index):
     res_path = os.path.join(EGP_DIR, 'egp_results.csv')
     if os.path.exists(res_path):
         best = {r['season']: int(r['best_n'] or 3) for r in csv.DictReader(open(os.path.join(EGP_DIR, 'egp_seasons_ref.csv'), encoding='utf-8'))}
+        running = {r['season'] for r in csv.DictReader(open(os.path.join(EGP_DIR, 'egp_seasons_ref.csv'), encoding='utf-8')) if r.get('running')}
         rows = list(csv.DictReader(open(res_path, encoding='utf-8')))
         per_season = defaultdict(lambda: defaultdict(list))
         for r in rows:
@@ -282,7 +283,7 @@ def championships_index(stems_by_year, name_index):
             for i, (pid, t) in enumerate(order):
                 if i == 0 or (t, tb[pid]) != (order[i - 1][1], tb[order[i - 1][0]]):
                     rank = i + 1
-                out[pid]['egp']['se'].append(dict(s=season, pts=t, rank=rank, n=len(order), best=n))
+                out[pid]['egp']['se'].append(dict(s=season, pts=t, rank=rank, n=len(order), best=n, run=season in running))
     # National titles: champions.html DATA (names only), matched on name AND country
     # (current WOF country or any country the player represented in a championship).
     if os.path.exists(NC_HTML):
