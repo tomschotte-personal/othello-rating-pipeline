@@ -1,43 +1,53 @@
 %%Tournament: 20040321_11_Niigata_challenge_cup
 %%Country: Japan
 %%Date: 21/03/2004
-%%Sender: WOF rating committee (JP Federation backfill)
+%%Sender: WOF site import
 
-%_%   5589, NAGASAKI, hidekazu, JPN, 4.0, 117
-%_%  11211, NISHIDA, keita, JPN, 4.0, 110
-%_%  11280, SATOMI, satoshi, JPN, 3.0, 144
-%_%  15843, UCHIYAMA, go, JPN, 2.0, 208
-%_%  10100, FUKUCHI, katsunori, JPN, 2.0, 187
-%_%  10083, AIHARA, shigeaki, JPN, 2.0, 148
-%_%  12011, NAKAMURA, motohiro, JPN, 2.0, 142
-%_% ??????, パソ子, , JPN, 1.0, 226
+%%Creator: wof_page_to_elo.py
+%_% See: https://www.worldothello.org/ratings/tournament?tournamentID=7602
 
-%Round 1
- ?????? (19)>(45)   10100 
-   5589 (28)>(36)   12011 
-  11211 (04)>(60)   15843 
-  11280 (31)>(33)   10083 
+%        ID, NAME, Firstname, COUNTRY, score, disc-count
 
-%Round 2
-  11211 (06)>(58)  ?????? 
-  10083 (27)>(37)   12011 
-  15843 (18)>(46)   10100 
-  11280 (23)>(41)    5589 
+%_%    5589, NAGASAKI, Hidekazu, JPN, 0, 0
+%_%   10083, AIHARA, Shigeaki, JPN, 0, 0
+%_%   10100, FUKUCHI, Katsunori, JPN, 0, 0
+%_%   11211, NISHIDA, Keita, JPN, 0, 0
+%_%   11280, SATOMI, Satoshi, JPN, 0, 0
+%_%   12011, NAKAMURA, Motohiro, JPN, 0, 0
+%_%   15843, UCHIYAMA, Go, JPN, 0, 0
+%_%   17018, PASO, Konko, JPN, 0, 0
 
-%Round 3
-  15843 (26)>(38)  ?????? 
-  10100 (24)>(40)   12011 
-  11211 (27)>(37)   11280 
-   5589 (21)>(43)   10083 
+%Round: 1
 
-%Round 4
-  12011 (08)>(56)  ?????? 
-  11280 (10)>(54)   15843 
-  10100 (30)>(34)   10083 
-   5589 (13)>(51)   11211 
+  17018 (19)<(45)   10100  B
+   5589 (28)<(36)   12011  B
+  11211 (04)<(60)   15843  B
+  11280 (31)<(33)   10083  B
 
-%Round 5
-  10083 (11)>(53)  ?????? 
-  12011 (21)>(43)   11280 
-   5589 (14)>(50)   15843 
-  11211 (22)>(42)   10100 
+%Round: 2
+
+  11211 (06)<(58)   17018  B
+  10083 (27)<(37)   12011  B
+  15843 (18)<(46)   10100  B
+  11280 (23)<(41)    5589  B
+
+%Round: 3
+
+  15843 (26)<(38)   17018  B
+  10100 (24)<(40)   12011  B
+  11211 (27)<(37)   11280  B
+   5589 (21)<(43)   10083  B
+
+%Round: 4
+
+  12011 (08)<(56)   17018  B
+  11280 (10)<(54)   15843  B
+  10100 (30)<(34)   10083  B
+   5589 (13)<(51)   11211  B
+
+%Round: 5
+
+  10083 (11)<(53)   17018  B
+  12011 (21)<(43)   11280  B
+   5589 (14)<(50)   15843  B
+  11211 (22)<(42)   10100  B

@@ -1,33 +1,44 @@
 %%Tournament: 20040725_13_Niigata_challenge_cup
 %%Country: Japan
 %%Date: 25/07/2004
-%%Sender: WOF rating committee (JP Federation backfill)
+%%Sender: WOF site import
 
-%_%  10100, FUKUCHI, katsunori, JPN, 5.0, 108
-%_%  10870, NAKAMURA, keiko, JPN, 5.0, 93
-%_% ??????, 宮村 昌樹, , JPN, 1.0, 291
-%_%  12081, KOCHIRA, taisuke, JPN, 1.0, 277
+%%Creator: wof_page_to_elo.py
+%_% See: https://www.worldothello.org/ratings/tournament?tournamentID=7607
 
-%Round 1
-  10870 (09)>(55)   12081 
-  10100 (08)>(56)  ?????? 
+%        ID, NAME, Firstname, COUNTRY, score, disc-count
 
-%Round 2
-  10870 (30)>(34)   10100 
-  12081 (26)>(38)  ?????? 
+%_%   10100, FUKUCHI, Katsunori, JPN, 0, 0
+%_%   10870, NAKAMURA, Keiko, JPN, 0, 0
+%_%   12081, KOCHIRA, Taisuke, JPN, 0, 0
+%_%   17026, MIYAMURA, Masaki, JPN, 0, 0
 
-%Round 3
-  10870 (08)>(56)  ?????? 
-  10100 (13)>(51)   12081 
+%Round: 1
 
-%Round 4
-  10870 (03)>(61)   12081 
-  10100 (08)>(56)  ?????? 
+  10870 (09)<(55)   12081  B
+  10100 (08)<(56)   17026  B
 
-%Round 5
-  10100 (31)>(33)   10870 
- ?????? (31)>(33)   12081 
+%Round: 2
 
-%Round 6
-  10870 (10)>(54)  ?????? 
-  10100 (14)>(50)   12081 
+  10870 (30)<(34)   10100  B
+  12081 (26)<(38)   17026  B
+
+%Round: 3
+
+  10870 (08)<(56)   17026  B
+  10100 (13)<(51)   12081  B
+
+%Round: 4
+
+  10870 (03)<(61)   12081  B
+  10100 (08)<(56)   17026  B
+
+%Round: 5
+
+  10100 (31)<(33)   10870  B
+  17026 (31)<(33)   12081  B
+
+%Round: 6
+
+  10870 (10)<(54)   17026  B
+  10100 (14)<(50)   12081  B

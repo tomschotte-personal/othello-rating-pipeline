@@ -1,41 +1,66 @@
 %%Tournament: 20070113_Rinkai_CC_Beg_B23
 %%Country: Japan
 %%Date: 13/01/2007
-%%Sender: WOF rating committee (JP Federation backfill)
+%%Sender: WOF site import
 
-%_%   6983, TOEI, makoto, JPN, 5.0, 45
-%_%   5620, KOBAYASHI, kasa, JPN, 3.0, 89
-%_% ??????, 高木 美里, , JPN, 3.0, 59
-%_%  10812, WATANABE, kenji, JPN, 2.0, 66
-%_%   5633, HISHIYAMA, yuichi, JPN, 1.0, 67
-%_%   5635, WATAHIKI, yoshiharu, JPN, 0.0, 127
+%%Creator: wof_page_to_elo.py
+%_% See: https://www.worldothello.org/ratings/tournament?tournamentID=7670
 
-%Round 1
-   6983 (07)>(57)    5620 
-  10812 (08)>(56)    5633 
- ?????? (08)>(56)    5635 
+%        ID, NAME, Firstname, COUNTRY, score, disc-count
 
-%Round 2
-   5620 (15)>(49)   10812 
- ?????? (15)>(49)   10812 
-   6983 (05)>(59)    5635 
-   6983 (46)>(18)    5633 
+%_%    5620, KOBAYASHI, Kasa, JPN, 0, 0
+%_%    5633, HISHIYAMA, Yuichi, JPN, 0, 0
+%_%    5635, WATAHIKI, Yoshiharu, JPN, 0, 0
+%_%    6983, TOEI, Makoto, JPN, 0, 0
+%_%   10812, WATANABE, Kenji, JPN, 0, 0
+%_%   17093, TAKAGI, Misato, JPN, 0, 0
 
-%Round 3
-   5620 (08)>(56)    5635 
-   5620 (46)>(18)    5633 
- ?????? (47)>(17)   10812 
-   6983 (15)>(49)    5633 
-   6983 (44)>(20)  ?????? 
+%Round: 1
 
-%Round 4
-   5620 (15)>(49)    5633 
-  10812 (06)>(58)    5635 
- ?????? (16)>(48)   10812 
-   5633 (06)>(58)    5635 
-   6983 (12)>(52)  ?????? 
+   6983 (07)<(57)    5620  B
+  10812 (08)<(56)    5633  B
+  17093 (08)<(56)    5635  B
 
-%Round 5
-   6983 (06)>(58)    5620 
- ?????? (47)>(17)   10812 
-   5633 (38)>(26)    5635 
+%Round: 2
+
+   5620 (15)<(49)   10812  B
+
+%Round: 3
+
+  17093 (15)<(49)   10812  B
+   6983 (05)<(59)    5635  B
+
+%Round: 4
+
+   6983 (46)>(18)    5633  B
+   5620 (08)<(56)    5635  B
+
+%Round: 5
+
+   5620 (46)>(18)    5633  B
+  17093 (47)>(17)   10812  B
+
+%Round: 6
+
+   6983 (15)<(49)    5633  B
+
+%Round: 7
+
+   6983 (44)>(20)   17093  B
+   5620 (15)<(49)    5633  B
+  10812 (06)<(58)    5635  B
+
+%Round: 8
+
+  17093 (16)<(48)   10812  B
+   5633 (06)<(58)    5635  B
+
+%Round: 9
+
+   6983 (12)<(52)   17093  B
+
+%Round: 10
+
+   6983 (06)<(58)    5620  B
+  17093 (47)>(17)   10812  B
+   5633 (38)>(26)    5635  B

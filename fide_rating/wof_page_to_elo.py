@@ -31,7 +31,8 @@ def fetch(tid):
 def convert(tid, out_name=None):
     html = fetch(tid)
 
-    m = re.search(r'<span class="tournamentStartDate">(\d{4})-(\d{2})-(\d{2})</span>:\s*'
+    # Multi-day events add an end date: '<start></span> &rarr; <span ...>end</span>:'
+    m = re.search(r'<span class="tournamentStartDate">(\d{4})-(\d{2})-(\d{2})</span>(?:[^:<]|<span[^>]*>[^<]*</span>)*?:\s*'
                   r'<span class="tournamentName">([^<]+)</span>'
                   r'<span class="countryName">\(([^)]+)\)</span>', html)
     if not m:

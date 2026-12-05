@@ -1,36 +1,46 @@
 %%Tournament: 20060924_25_Niigata_challenge_cup
 %%Country: Japan
 %%Date: 24/09/2006
-%%Sender: WOF rating committee (JP Federation backfill)
+%%Sender: WOF site import
 
-%_%  10083, AIHARA, shigeaki, JPN, 5.0, 77
-%_%   7050, HARII, mitsu, JPN, 4.0, 139
-%_%  10487, ORIYA, yasuto, JPN, 3.0, 153
-%_%  10381, IWASAKA, ryuji, JPN, 2.0, 170
-%_%  10379, NOCHI, hinobota, JPN, 1.0, 204
-%_% ??????, 大谷 一心, , JPN, 0.0, 218
+%%Creator: wof_page_to_elo.py
+%_% See: https://www.worldothello.org/ratings/tournament?tournamentID=7663
 
-%Round 1
-  10083 (07)>(57)  ?????? 
-  10487 (25)>(39)   10381 
-   7050 (12)>(52)   10379 
+%        ID, NAME, Firstname, COUNTRY, score, disc-count
 
-%Round 2
-  10379 (26)>(38)  ?????? 
-  10083 (11)>(53)   10381 
-   7050 (30)>(34)   10487 
+%_%    7050, HARII, Mitsu, JPN, 0, 0
+%_%   10083, AIHARA, Shigeaki, JPN, 0, 0
+%_%   10379, NOCHI, Hinobota, JPN, 0, 0
+%_%   10381, IWASAKA, Ryuji, JPN, 0, 0
+%_%   10487, ORIYA, Yasuto, JPN, 0, 0
+%_%   17088, OTANI, Isshin, JPN, 0, 0
 
-%Round 3
-   7050 (25)>(39)  ?????? 
-  10381 (27)>(37)   10379 
-  10083 (10)>(54)   10487 
+%Round: 1
 
-%Round 4
-  10487 (27)>(37)  ?????? 
-   7050 (31)>(33)   10381 
-  10083 (26)>(38)   10379 
+  10083 (07)<(57)   17088  B
+  10487 (25)<(39)   10381  B
+   7050 (12)<(52)   10379  B
 
-%Round 5
-  10381 (18)>(46)  ?????? 
-  10487 (13)>(51)   10379 
-  10083 (23)>(41)    7050 
+%Round: 2
+
+  10379 (26)<(38)   17088  B
+  10083 (11)<(53)   10381  B
+   7050 (30)<(34)   10487  B
+
+%Round: 3
+
+   7050 (25)<(39)   17088  B
+  10381 (27)<(37)   10379  B
+  10083 (10)<(54)   10487  B
+
+%Round: 4
+
+  10487 (27)<(37)   17088  B
+   7050 (31)<(33)   10381  B
+  10083 (26)<(38)   10379  B
+
+%Round: 5
+
+  10381 (18)<(46)   17088  B
+  10487 (13)<(51)   10379  B
+  10083 (23)<(41)    7050  B
