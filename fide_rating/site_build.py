@@ -238,7 +238,15 @@ def championships_index(stems_by_year, name_index):
                             'Russia': 'RUS', 'Iran': 'IRN', 'Belarus': 'BLR', 'Iceland': 'ISL', 'Indonesia': 'IDN',
                             'Pakistan': 'PAK', 'Sri Lanka': 'LKA', 'South Africa': 'ZAF', 'Greece': 'GRC'})
             nc = json.loads(m.group(1))
+            import csv
+            ali_path = os.path.join(BASE, 'nc_aliases.csv')     # Tom-confirmed name -> WOF id
+            ali = {(r['name'], r['country']): int(r['wof_id'])
+                   for r in csv.DictReader(open(ali_path, encoding='utf-8'))} if os.path.exists(ali_path) else {}
             for p in nc.get('players', []):
+                if (p['name'], p['country']) in ali:
+                    rec = out[ali[(p['name'], p['country'])]]
+                    rec['nc'] = (rec['nc'] or []) + [dict(c=p['country'], n=p['n'], years=p['years'])]
+                    continue
                 cc = name2cc.get(p['country'])
                 cands = name_index.get(norm_name(p['name'])) or name_index.get(compact(p['name']), [])
                 cands = list(dict.fromkeys(cands))
