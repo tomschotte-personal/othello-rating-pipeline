@@ -183,12 +183,20 @@
   "players": 25,
   "xot": 0
  },
+ "694": {
+  "status": "missing",
+  "hi": 704
+ },
  "695": {
   "status": "open",
   "name": "Singapore Othello Master Series 2026",
   "end_date": "",
   "players": 8,
   "xot": 0
+ },
+ "696": {
+  "status": "missing",
+  "hi": 704
  },
  "697": {
   "status": "finished",
@@ -245,6 +253,52 @@
   "end_date": "",
   "players": 102,
   "xot": 0
+ },
+ "705": {
+  "status": "open",
+  "name": "8th Korea King of Kings - Youth",
+  "end_date": "",
+  "players": 102,
+  "xot": 0
+ },
+ "706": {
+  "status": "open",
+  "name": "3rd Oostende Family friendly",
+  "end_date": "",
+  "players": 102,
+  "xot": 0
+ },
+ "707": {
+  "status": "missing",
+  "hi": 704
+ },
+ "708": {
+  "status": "missing",
+  "hi": 704
+ },
+ "709": {
+  "status": "missing",
+  "hi": 704
+ },
+ "710": {
+  "status": "missing",
+  "hi": 704
+ },
+ "711": {
+  "status": "missing",
+  "hi": 704
+ },
+ "712": {
+  "status": "missing",
+  "hi": 704
+ },
+ "713": {
+  "status": "missing",
+  "hi": 704
+ },
+ "714": {
+  "status": "missing",
+  "hi": 704
  },
  "815": {
   "status": "missing",
