@@ -95,17 +95,18 @@ def main():
     # reset so they survive it. Canonical source: fide_rating/champions.html
     # (regenerated from NC.xlsx by the National Champions rebuild flow).
     import shutil
-    for extra in ['champions.html']:
+    for extra in ['champions.html', 'ratings.html']:
         src = os.path.join(BASE, extra)
         if os.path.exists(src):
             shutil.copy2(src, os.path.join(PAGES, extra))
-    status = run('git status --porcelain index.html champions.html', PAGES, check=False)
+    status = run('git status --porcelain index.html champions.html ratings.html', PAGES, check=False)
     if not status:
         print('No content change - nothing to publish.')
         return
     run('git add index.html', PAGES)
-    if os.path.exists(os.path.join(PAGES, 'champions.html')):
-        run('git add champions.html', PAGES)
+    for extra in ['champions.html', 'ratings.html']:
+        if os.path.exists(os.path.join(PAGES, extra)):
+            run(f'git add {extra}', PAGES)
     run(f'git commit -m "{msg}"', PAGES)
     run('git push origin main', PAGES)
     print('Published.')

@@ -1,9 +1,19 @@
 """Build a single HTML with a date selector for all FIDE rating snapshots.
 Each date shows a diff vs the previous date in the list."""
-import json, os
+import json, os, re, sys
 from collections import Counter
 
 BASE = os.path.dirname(os.path.abspath(__file__))
+
+# Two sites share this generator: the main list and (--xot) the XOT list.
+XOT = '--xot' in sys.argv
+MAIN_URL = 'https://tomschotte-personal.github.io/worldothellorating/'
+XOT_URL = 'https://tomschotte-personal.github.io/worldothelloratingxot/'
+ABOUT_URL = MAIN_URL + 'ratings.html'
+XOT_SNAPS = None
+if XOT:
+    with open(os.path.join(BASE, 'xot_snapshots.json'), encoding='utf-8') as _f:
+        XOT_SNAPS = json.load(_f)
 
 DATES = [
     '2023-12-31',
@@ -109,8 +119,10 @@ joueurs = parse_joueurs()
 # main table would show "? ?" for them.
 import os as _os
 _extract_dir = _os.path.join(_os.path.dirname(_os.path.dirname(_os.path.abspath(__file__))), 'wof_results')
+_xot_dir = _os.path.join(_os.path.dirname(BASE), 'xot_data')
 _added = 0
-for _root, _, _files in _os.walk(_extract_dir):
+_walk = list(_os.walk(_extract_dir)) + (list(_os.walk(_xot_dir)) if XOT else [])
+for _root, _, _files in _walk:
     for _fname in _files:
         if not (_fname.endswith('.ELO') or _fname.endswith('.elo')):
             continue
@@ -148,10 +160,19 @@ print(f'  Augmented joueurs from ELO rosters: +{_added} player records')
 
 snapshots = []
 opp_ids_needed = set()
-for d in DATES:
-    fname = f'world_fide_v2_shift1800_{d.replace("-", "")}.json'
+def _load_snap(d, yearly=False):
+    if XOT:
+        return next(s for s in XOT_SNAPS['yearly' if yearly else 'monthly'] if s['date'] == d)
+    fname = f'world_fide_v2_shift1800_{"yearly_" if yearly else ""}{d.replace("-", "")}.json'
     with open(os.path.join(BASE, fname), encoding='utf-8') as f:
-        data = json.load(f)
+        return json.load(f)
+
+
+if XOT:
+    DATES = [s['date'] for s in XOT_SNAPS['monthly']]
+    DATES_YEARLY = [s['date'] for s in XOT_SNAPS['yearly']]
+for d in DATES:
+    data = _load_snap(d)
     slim_players = [slim(p) for p in data['players']]
     for p in slim_players:
         for g in p.get('log', []):
@@ -168,9 +189,14 @@ for d in DATES:
 live_path = os.path.join(BASE, 'world_fide_live_shift1800.json')
 live_baseline = None  # Extended baseline (incl. inactive) for LIVE diff
 live_meta = None
-if os.path.exists(live_path):
+_live_src = None
+if XOT:
+    _live_src = XOT_SNAPS.get('live')
+elif os.path.exists(live_path):
     with open(live_path, encoding='utf-8') as f:
-        live = json.load(f)
+        _live_src = json.load(f)
+if _live_src:
+    live = _live_src
     live_slim = []
     for p in live['players']:
         s = slim(p)
@@ -296,9 +322,7 @@ def slim_yearly(p):
 
 snapshots_yearly = []
 for d in DATES_YEARLY:
-    fname = f'world_fide_v2_shift1800_yearly_{d.replace("-", "")}.json'
-    with open(os.path.join(BASE, fname), encoding='utf-8') as f:
-        data = json.load(f)
+    data = _load_snap(d, yearly=True)
     slim_players = [slim_yearly(p) for p in data['players']]
     snapshots_yearly.append({
         'date': d,
@@ -311,7 +335,7 @@ for d in DATES_YEARLY:
 # Overlay the LIVE ratings onto the LAST yearly snapshot, so the yearly view
 # includes the live differences between monthly cuts (post-baseline games are
 # merged into the year-to-date tournament log too).
-if live_meta is not None or os.path.exists(live_path):
+if live_meta is not None:
     try:
         _live_players = live['players']
     except NameError:
@@ -405,22 +429,83 @@ labels_json = json.dumps(labels)
 labels_yearly_json = json.dumps(labels_yearly)
 has_live = 'true' if live_meta else 'false'
 
+# Cross-links: the main list links players with XOT games to the XOT list; the
+# XOT list links everyone to the main list (the target page explains a miss).
+_GAME = re.compile(r'^\s*(\d+)\s+\(\d+\)\s*[<>=]\s*\(\d+\)\s+(\d+)', re.M)
+other_ids = None
+if not XOT:
+    other_ids = set()
+    if os.path.isdir(_xot_dir):
+        for _fn in os.listdir(_xot_dir):
+            if _fn.upper().endswith('.ELO'):
+                with open(os.path.join(_xot_dir, _fn), encoding='utf-8', errors='replace') as _f:
+                    for _a, _b in _GAME.findall(_f.read()):
+                        other_ids.update((int(_a), int(_b)))
+SITE = {
+    'xot': XOT,
+    'other_url': MAIN_URL if XOT else XOT_URL,
+    'other_label': 'Std' if XOT else 'XOT',
+    'other_title': 'Show in the standard rating list' if XOT else 'Show in the XOT rating list',
+    'other_ids': None if other_ids is None else sorted(other_ids),
+    'store': 'wor-xot-' if XOT else 'wor-',
+    'head': '#1d4044' if XOT else '#2d3748',
+}
+site_json = json.dumps(SITE, separators=(',', ':'))
+page_title = 'World Othello XOT Rating' if XOT else 'World Othello Rating'
+h1_text = 'World Othello XOT Rating' if XOT else 'World Othello FIDE-Elo Rating'
+subtitle = ('XOT tournaments only (games from randomized openings). Active = XOT game in the last 38 months.'
+            if XOT else 'Active = game in the last 38 months.')
+theme_css = (''':root {{ --bg:#e3f2ef; --head:#1d4044; --head-hover:#285e61; --accent:#319795; --card:#f7fcfb; }}'''.replace('{{','{').replace('}}','}')
+             if XOT else
+             ''':root {{ --bg:#f5f7fa; --head:#2d3748; --head-hover:#4a5568; --accent:#4299e1; --card:#ffffff; }}'''.replace('{{','{').replace('}}','}'))
+nav_html = (f'<nav class="site-nav">'
+            f'<a href="{MAIN_URL}"{" class=cur" if not XOT else ""}>Standard rating</a>'
+            f'<a href="{XOT_URL}"{" class=cur" if XOT else ""}>XOT rating</a>'
+            f'<a href="{ABOUT_URL}{"#xot" if XOT else ""}">How the ratings work</a></nav>')
+extra_html = ''
+if XOT:
+    _ts = sorted(XOT_SNAPS.get('tournaments', []), key=lambda t: t['date'], reverse=True)
+    _items = ''.join(
+        f'<li><span class="xt-date">{t["date"]}</span>{(t["name"][9:] if t["name"][8:9] == "_" else t["name"]).replace("_", " ")}'
+        f'<span class="xt-games">({t["games"]} games)</span></li>' for t in _ts)
+    extra_html = (f'<div class="xot-tourns"><h3>XOT tournaments included ({len(_ts)})</h3>'
+                  f'<ul>{_items}</ul></div>')
+
 html = f"""<!DOCTYPE html>
 <html lang="en">
 <head>
 <meta charset="UTF-8">
 <meta http-equiv="refresh" content="300">
-<title>World Othello Rating</title>
+<title>{page_title}</title>
 <style>
+{theme_css}
 * {{ box-sizing: border-box; }}
 body {{ font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
-       margin: 0; padding: 20px; background: #f5f7fa; color: #2d3748; }}
+       margin: 0; padding: 20px; background: var(--bg); color: #2d3748; }}
+.site-nav {{ display: flex; gap: 6px; margin-bottom: 14px; flex-wrap: wrap; }}
+.site-nav a {{ padding: 6px 12px; border-radius: 6px; font-size: 13px; text-decoration: none;
+              color: var(--head); background: var(--card); border: 1px solid #cbd5e0; }}
+.site-nav a:hover {{ border-color: var(--accent); }}
+.site-nav a.cur {{ background: var(--head); color: white; border-color: var(--head); font-weight: 600; }}
+.xlink {{ display: inline-block; margin-left: 6px; padding: 0 5px; border: 1px solid #cbd5e0; border-radius: 4px;
+          font-size: 9px; font-weight: 700; color: #4a5568; text-decoration: none; vertical-align: middle; }}
+.xlink:hover {{ background: var(--accent); border-color: var(--accent); color: white; }}
+tr.hl td {{ background: #fefcbf !important; }}
+.notice {{ display: none; margin-bottom: 12px; padding: 10px 14px; border-radius: 8px;
+           background: #fffbea; border: 1px solid #f6e05e; font-size: 13px; }}
+.xot-tourns {{ margin-top: 24px; padding: 14px 16px; background: var(--card); border-radius: 8px;
+               box-shadow: 0 1px 3px rgba(0,0,0,0.08); font-size: 13px; }}
+.xot-tourns h3 {{ margin: 0 0 8px; font-size: 13px; color: var(--head); text-transform: uppercase; letter-spacing: 0.04em; }}
+.xot-tourns ul {{ margin: 0; padding: 0; list-style: none; columns: 2; }}
+.xot-tourns li {{ padding: 2px 0; }}
+.xt-date {{ color: #718096; margin-right: 8px; font-variant-numeric: tabular-nums; }}
+.xt-games {{ color: #a0aec0; margin-left: 6px; font-size: 11px; }}
 .container {{ max-width: 1400px; margin: 0 auto; padding-bottom: 360px; }}
 h1 {{ margin: 0 0 8px; font-size: 26px; color: #1a202c; }}
 .subtitle {{ color: #718096; margin-bottom: 20px; font-size: 14px; }}
 .stats {{
     display: grid; grid-template-columns: repeat(4, 1fr); gap: 16px;
-    margin-bottom: 20px; padding: 14px; background: white;
+    margin-bottom: 20px; padding: 14px; background: var(--card);
     border-radius: 8px; box-shadow: 0 1px 3px rgba(0,0,0,0.08);
 }}
 .stat .label {{ font-size: 11px; color: #718096; text-transform: uppercase; letter-spacing: 0.05em; }}
@@ -431,14 +516,14 @@ h1 {{ margin: 0 0 8px; font-size: 26px; color: #1a202c; }}
 }}
 .filters input.search {{ flex: 1; max-width: 280px; }}
 .filters label {{ display: flex; gap: 4px; align-items: center; font-size: 13px; color: #4a5568; cursor: pointer; }}
-#date-select {{ font-weight: 700; background: #2d3748; color: white; border-color: #2d3748; }}
-table {{ width: 100%; border-collapse: collapse; background: white;
+#date-select {{ font-weight: 700; background: var(--head); color: white; border-color: var(--head); }}
+table {{ width: 100%; border-collapse: collapse; background: var(--card);
          box-shadow: 0 1px 3px rgba(0,0,0,0.08); border-radius: 8px; overflow: hidden; font-size: 14px; }}
 th, td {{ padding: 8px 12px; border-bottom: 1px solid #e2e8f0; }}
-th {{ background: #2d3748; color: white; font-size: 12px; font-weight: 600; text-align: left;
+th {{ background: var(--head); color: white; font-size: 12px; font-weight: 600; text-align: left;
       cursor: pointer; user-select: none; }}
-th:hover {{ background: #4a5568; }}
-th.sorted {{ background: #4299e1; }}
+th:hover {{ background: var(--head-hover); }}
+th.sorted {{ background: var(--accent); }}
 tbody tr:hover {{ background: #f7fafc; }}
 td.num {{ text-align: right; font-variant-numeric: tabular-nums; }}
 td.rating {{ text-align: right; font-weight: 700; font-variant-numeric: tabular-nums; }}
@@ -516,8 +601,10 @@ body.live .t-col {{ display: table-cell; }}
 </head>
 <body>
 <div class="container">
-<h1>World Othello FIDE-Elo Rating</h1>
-<p class="subtitle">Active = game in the last 38 months.</p>
+{nav_html}
+<h1>{h1_text}</h1>
+<p class="subtitle">{subtitle}</p>
+<div class="notice" id="notice"></div>
 
 <div class="stats">
     <div class="stat"><div class="label">Reference date</div><div class="value" id="stat-date"></div></div>
@@ -528,7 +615,7 @@ body.live .t-col {{ display: table-cell; }}
 
 <div class="filters">
     <div id="view-toggle" style="display:inline-flex;border:1px solid #cbd5e0;border-radius:6px;overflow:hidden;font-size:13px;">
-        <button type="button" data-mode="monthly" class="vt-btn active" style="padding:7px 11px;border:0;background:#2d3748;color:white;cursor:pointer;">Monthly</button>
+        <button type="button" data-mode="monthly" class="vt-btn active" style="padding:7px 11px;border:0;background:var(--head);color:white;cursor:pointer;">Monthly</button>
         <button type="button" data-mode="yearly"  class="vt-btn"        style="padding:7px 11px;border:0;background:white;color:#2d3748;cursor:pointer;">Yearly</button>
     </div>
     <select id="date-select"></select>
@@ -560,9 +647,9 @@ body.live .t-col {{ display: table-cell; }}
 <tbody id="tbody"></tbody>
 </table>
 
-<p style="margin-top: 28px; padding: 14px 16px; background: #edf2f7; border-radius: 8px; color: #4a5568; font-size: 12px; line-height: 1.6;">
-<strong style="color:#3182ce;">[v2 — strict FIDE bootstrap]</strong><br>
-Strict-FIDE variant: rating is locked at performance-of-first-9-games during games 1-9 (no self-updates); K-factor kicks in from game 10. No double counting.
+{extra_html}
+<p style="margin-top: 20px; color: #718096; font-size: 12px; text-align: center;">
+<a href="{ABOUT_URL}{'#xot' if XOT else ''}" style="color: var(--head);">How the ratings work</a>
 </p>
 
 <script>
@@ -577,6 +664,8 @@ const CONTINENT = {continent_map_json};
 const CONTINENT_NAMES = {continent_names_json};
 const NAMES = {name_lookup_json};
 const LIVE_BASELINE = {live_baseline_json};
+const SITE = {site_json};
+const OTHER_IDS = SITE.other_ids ? new Set(SITE.other_ids) : null;
 
 // View mode: 'monthly' (default) or 'yearly'. Pointer-style references that
 // the rest of the code reads from; swapped by the toggle.
@@ -613,8 +702,8 @@ document.querySelectorAll('#view-toggle .vt-btn').forEach(btn => {{
         document.querySelectorAll('#view-toggle .vt-btn').forEach(b => {{
             const active = b.dataset.mode === mode;
             b.classList.toggle('active', active);
-            b.style.background = active ? '#2d3748' : 'white';
-            b.style.color = active ? 'white' : '#2d3748';
+            b.style.background = active ? SITE.head : 'white';
+            b.style.color = active ? 'white' : SITE.head;
         }});
         if (mode === 'yearly') {{
             SNAPSHOTS = SNAPSHOTS_YEARLY;
@@ -852,14 +941,14 @@ function render() {{
                 ).join('');
             // Restore persisted tournament selection (stale names simply won't match)
             try {{
-                const savedT = JSON.parse(localStorage.getItem('wor-tfilter') || '[]');
+                const savedT = JSON.parse(localStorage.getItem(SITE.store + 'tfilter') || '[]');
                 panel.querySelectorAll('.tf-check').forEach(cb => {{
                     if (savedT.includes(cb.value)) cb.checked = true;
                 }});
             }} catch (e) {{}}
             panel.querySelectorAll('.tf-check').forEach(cb => cb.addEventListener('change', () => {{
                 try {{
-                    localStorage.setItem('wor-tfilter', JSON.stringify(
+                    localStorage.setItem(SITE.store + 'tfilter', JSON.stringify(
                         Array.from(panel.querySelectorAll('.tf-check:checked')).map(c => c.value)));
                 }} catch (e) {{}}
                 render();
@@ -1008,12 +1097,14 @@ function render() {{
         const prov = p.pr ? '<span class="prov">prov</span>' : '';
         const diff = diffCells(p.id, p.r, p._origRank, prevLookup, p.log, p.tl);
         const tBadges = (p.tournaments || []).map(t => `<span class="t-badge">${{escapeHtml(t)}}</span>`).join('');
+        const xlink = (!OTHER_IDS || OTHER_IDS.has(p.id))
+            ? `<a class="xlink" href="${{SITE.other_url}}#player=${{p.id}}" title="${{SITE.other_title}}">${{SITE.other_label}}</a>` : '';
         rows.push(
-            `<tr><td>${{visible}}</td>` +
+            `<tr data-pid="${{p.id}}"><td>${{visible}}</td>` +
             `<td class="rating">${{p.r.toFixed(0)}}</td>` +
             diff +
             `<td>${{flag(p.c)}} <span class="cc">${{p.c}}</span></td>` +
-            `<td class="name-cell">${{fullName}} ${{prov}}${{buildChart(p.id, fullName)}}</td>` +
+            `<td class="name-cell">${{fullName}} ${{prov}}${{xlink}}${{buildChart(p.id, fullName)}}</td>` +
             `<td class="t-col">${{tBadges}}</td>` +
             `<td class="num">${{p.g}}</td>` +
             `<td class="num">${{p.l}}</td></tr>`
@@ -1089,12 +1180,12 @@ function saveFilters() {{
             if (!el) return;
             st[id] = (el.type === 'checkbox') ? el.checked : el.value;
         }});
-        localStorage.setItem('wor-filters', JSON.stringify(st));
+        localStorage.setItem(SITE.store + 'filters', JSON.stringify(st));
     }} catch (e) {{ /* private browsing etc. */ }}
 }}
 function restoreFilters() {{
     try {{
-        const st = JSON.parse(localStorage.getItem('wor-filters') || '{{}}');
+        const st = JSON.parse(localStorage.getItem(SITE.store + 'filters') || '{{}}');
         PERSISTED_FILTERS.forEach(id => {{
             if (!(id in st)) return;
             const el = document.getElementById(id);
@@ -1114,7 +1205,7 @@ render();
 // render, so re-apply persisted values now (continent first — the country
 // dropdown's contents depend on it — then country, re-rendering as needed).
 try {{
-    const st = JSON.parse(localStorage.getItem('wor-filters') || '{{}}');
+    const st = JSON.parse(localStorage.getItem(SITE.store + 'filters') || '{{}}');
     const cofEl = document.getElementById('continent-filter');
     if (st['continent-filter'] && cofEl.value !== st['continent-filter']) {{
         cofEl.value = st['continent-filter'];
@@ -1126,15 +1217,47 @@ try {{
         if (cfEl.value === st['country-filter']) render();
     }}
 }} catch (e) {{}}
+
+// Deep link from the other list: #player=<id> shows that player.
+function jumpToPlayer() {{
+    const m = /player=(\d+)/.exec(location.hash);
+    if (!m) return;
+    const pid = +m[1];
+    const notice = document.getElementById('notice');
+    let p = SNAPSHOTS[snapIdx].players.find(x => x.id === pid);
+    if (!p) {{
+        // Not active in the newest list: say when they were last listed.
+        let last = null;
+        for (let i = SNAPSHOTS.length - 1; i >= 0 && !last; i--) {{
+            const q = SNAPSHOTS[i].players.find(x => x.id === pid);
+            if (q) last = {{ q, label: SNAPSHOTS[i].live ? 'live' : SNAPSHOTS[i].date }};
+        }}
+        notice.style.display = 'block';
+        notice.textContent = last
+            ? `${{last.q.fn}} ${{last.q.sn}} is not in the current list (no game in the last 38 months). Last listed: ${{last.label}}, rating ${{last.q.r.toFixed(0)}}.`
+            : (SITE.xot ? 'This player has no XOT rating (no XOT games in this list).'
+                        : 'This player is not in the standard rating list.');
+        return;
+    }}
+    ['continent-filter', 'country-filter'].forEach(id => document.getElementById(id).value = '');
+    ['hide-prov', 'only-active', 'only-active-week'].forEach(id => document.getElementById(id).checked = false);
+    document.getElementById('search').value = p.fn + ' ' + p.sn;
+    render();
+    const tr = document.querySelector(`tr[data-pid="${{pid}}"]`);
+    if (tr) {{ tr.classList.add('hl'); tr.scrollIntoView({{ block: 'center' }}); }}
+}}
+jumpToPlayer();
+window.addEventListener('hashchange', jumpToPlayer);
 </script>
 </div>
 </body>
 </html>
 """
 
-out_path = os.path.join(BASE, 'world_fide_shift1800.html')
-# Also publish to pages/index.html (worldothellorating = main site, shift-1800 scale)
-pages_path = os.path.join(BASE, 'pages', 'index.html')
+out_path = os.path.join(BASE, 'xot_rating.html' if XOT else 'world_fide_shift1800.html')
+# Also publish to pages/index.html (worldothellorating = main site, shift-1800 scale);
+# the XOT list goes to pages_xot/index.html (worldothelloratingxot).
+pages_path = os.path.join(BASE, 'pages_xot' if XOT else 'pages', 'index.html')
 with open(out_path, 'w', encoding='utf-8') as f:
     f.write(html)
 if os.path.isdir(os.path.dirname(pages_path)):

@@ -1,0 +1,116 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>How the World Othello ratings work</title>
+<style>
+* { box-sizing: border-box; }
+body { font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+       margin: 0; padding: 20px; background: #f5f7fa; color: #2d3748; line-height: 1.6; }
+.container { max-width: 860px; margin: 0 auto; }
+.site-nav { display: flex; gap: 6px; margin-bottom: 14px; flex-wrap: wrap; }
+.site-nav a { padding: 6px 12px; border-radius: 6px; font-size: 13px; text-decoration: none;
+              color: #2d3748; background: white; border: 1px solid #cbd5e0; }
+.site-nav a:hover { border-color: #4299e1; }
+.site-nav a.cur { background: #2d3748; color: white; border-color: #2d3748; font-weight: 600; }
+h1 { font-size: 26px; margin: 0 0 6px; color: #1a202c; }
+h2 { font-size: 18px; margin: 28px 0 8px; color: #1a202c; }
+section { background: white; border-radius: 8px; padding: 6px 20px 14px; margin-top: 16px;
+          box-shadow: 0 1px 3px rgba(0,0,0,0.08); }
+section.xot { background: #f7fcfb; border-left: 4px solid #319795; }
+section.xot h2 { color: #1d4044; }
+table { border-collapse: collapse; font-size: 14px; margin: 6px 0; }
+td, th { padding: 4px 12px 4px 0; text-align: left; vertical-align: top; }
+th { color: #4a5568; font-weight: 600; white-space: nowrap; }
+code { background: #edf2f7; padding: 1px 5px; border-radius: 4px; font-size: 13px; }
+.muted { color: #718096; font-size: 14px; }
+.tag { display: inline-block; padding: 0 6px; border-radius: 6px; font-size: 11px; font-weight: 700; }
+.new { color: #3182ce; } .ret { color: #dd6b20; }
+.prov { background: #fed7d7; color: #9b2c2c; border: 1px solid #fc8181; font-size: 9px; text-transform: uppercase; }
+</style>
+</head>
+<body>
+<div class="container">
+<nav class="site-nav">
+  <a href="https://tomschotte-personal.github.io/worldothellorating/">Standard rating</a>
+  <a href="https://tomschotte-personal.github.io/worldothelloratingxot/">XOT rating</a>
+  <a href="#" class="cur">How the ratings work</a>
+</nav>
+<h1>How the ratings work</h1>
+<p class="muted">Two lists use the same rating system: the standard list (all rated games) and the
+XOT list (XOT tournaments only). The small <b>XOT</b> / <b>Std</b> link next to a name opens the same player in the other list.</p>
+
+<section>
+<h2>The rating system</h2>
+<p>The ratings use the Elo system as FIDE uses it in chess. After each game, both players' ratings
+move by <code>K &times; (score &minus; expected score)</code>. The expected score is
+<code>1 / (1 + 10<sup>(opponent &minus; own rating) / 400</sup>)</code>. A win scores 1, a draw &frac12; and a loss 0.
+The disc count does not matter.</p>
+<table>
+  <tr><th>K = 40</th><td>fewer than 30 rated games</td></tr>
+  <tr><th>K = 20</th><td>30 games or more</td></tr>
+  <tr><th>K = 10</th><td>once a player has reached 2400, for good</td></tr>
+</table>
+
+<h2>New players</h2>
+<p>A new player's rating stays fixed during their first 9 games. After that, their starting rating is
+their performance in those 9 games: the average rating of their opponents at the time, plus the usual
+FIDE adjustment for their score. The performance also counts 9 imaginary draws against an
+1800-rated player, so a lucky or unlucky start does not give an extreme rating. From game 10, every
+game changes the rating as above. Nothing is counted twice.</p>
+<p>The scale is centered on 1800: an average newcomer starts around there. That is why our numbers
+differ from the WOF ratings, which use another scale.</p>
+
+<h2>The list</h2>
+<table>
+  <tr><th>Active</th><td>a rated game in the last 38 months. Players without one drop off the list but
+    keep their rating; when they play again they come back with it.</td></tr>
+  <tr><th><span class="tag prov">prov</span></th><td>provisional: fewer than 30 rated games. The rating
+    can still move a lot.</td></tr>
+  <tr><th>Monthly</th><td>the list as it stood at the end of each month. The newest entry
+    (e.g. <i>DECEMBER LIVE</i>) adds the games played since the last month-end; during a tournament that
+    is followed live, it updates every few minutes.</td></tr>
+  <tr><th>Yearly</th><td>the list at the end of each year, compared with the year before.</td></tr>
+  <tr><th>DRating / DRank</th><td>change in rating and rank compared with the previous entry in the
+    dropdown. Hover over DRating to see the games behind it, and over a name to see the rating graph.</td></tr>
+  <tr><th><span class="new tag">NEW</span></th><td>first appearance on the list.</td></tr>
+  <tr><th><span class="ret tag">RET</span></th><td>returning player: was on an earlier list, but not on
+    the previous one. DRating is then the change since their last appearance.</td></tr>
+</table>
+
+<h2>Which games count</h2>
+<ul>
+  <li>Games from the World Othello Federation (WOF) rating archive since 1991, live games from
+    <a href="https://flipthedisc.com/">FlipTheDisc</a>, and Japanese results from the Japan Othello
+    Association.</li>
+  <li>Only games with at least 15 minutes per player. Blitz, handicap games and friendly games are not
+    rated; family-friendly tournaments are.</li>
+  <li>A 32-32 game that the tournament decided as a win (common in Japan) counts as a win and a loss.</li>
+  <li>Tournaments are processed in date order, and the games of a tournament in round order.</li>
+  <li>XOT tournaments are not part of the standard list: they have their own list (below).</li>
+</ul>
+</section>
+
+<section class="xot" id="xot">
+<h2>The XOT rating</h2>
+<p>XOT games start from a randomly drawn opening position instead of the usual start, so opening
+preparation matters less. The XOT list uses exactly the same system as the standard list, but only
+with games from XOT tournaments, and it is computed separately: a player's XOT rating does not affect
+their standard rating, and vice versa.</p>
+<ul>
+  <li>Everyone starts fresh on the XOT list, with the same 9-game start as above.</li>
+  <li>Provisional below 30 XOT games. Few players have that many yet, so most XOT ratings are still
+    provisional.</li>
+  <li>Monthly lists start on 31 December 2023; the yearly view goes back to 2014, the first XOT
+    tournament in the data.</li>
+  <li>The list at the bottom of the XOT page shows every XOT tournament included.</li>
+</ul>
+</section>
+<p class="muted" style="text-align:center;margin-top:20px;">Sources:
+<a href="https://www.worldothello.org/">worldothello.org</a> &middot;
+<a href="https://flipthedisc.com/">flipthedisc.com</a> &middot;
+<a href="https://www.othello.gr.jp/">othello.gr.jp</a></p>
+</div>
+</body>
+</html>
