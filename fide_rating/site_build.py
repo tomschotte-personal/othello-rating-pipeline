@@ -158,7 +158,7 @@ _EGP = None
 _M = 'https://tomschotte-personal.github.io/worldothellorating/'
 SITE_NAV = ('<nav class="site-nav">' + ''.join(f'<a href="{u}">{t}</a>' for u, t in [
     (_M, 'Standard rating'), ('https://tomschotte-personal.github.io/worldothelloratingxot/', 'XOT rating'),
-    ('tournaments.html', 'Tournaments'), (_M + 'championships.html', 'Championships'),
+    ('tournaments.html', 'Tournaments'), (_M + 'championships.html', 'Championships'), (_M + 'egp.html', 'EGP'),
     (_M + 'champions.html', 'National champions'), (_M + 'ratings.html', 'How the ratings work')]) + '</nav>')
 _EGPK = {}
 

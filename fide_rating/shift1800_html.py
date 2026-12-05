@@ -464,6 +464,7 @@ nav_html = (f'<nav class="site-nav">'
             f'<a href="{XOT_URL}"{" class=cur" if XOT else ""}>XOT rating</a>'
             f'<a href="{MAIN_URL}tournaments.html">Tournaments</a>'
             f'<a href="{MAIN_URL}championships.html">Championships</a>'
+            f'<a href="{MAIN_URL}egp.html">EGP</a>'
             f'<a href="{MAIN_URL}champions.html">National champions</a>'
             f'<a href="{ABOUT_URL}{"#xot" if XOT else ""}">How the ratings work</a></nav>')
 extra_html = ''
