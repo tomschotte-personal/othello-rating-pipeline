@@ -32,7 +32,8 @@ SEEN_PATH = os.path.join(ROOT, '.ftd_seen.json')
 LOOKBACK = 15
 LOOKAHEAD = 10
 # Never auto-rate these; they are either rated elsewhere (XOT) or not rateable.
-SKIP_NAME = re.compile(r'xot|handicap|friendly|blitz', re.IGNORECASE)
+# 'Family friendly' events (Oostende, December) ARE rated - only plain friendlies are not.
+SKIP_NAME = re.compile(r'xot|handicap|(?<!family )friendly|blitz', re.IGNORECASE)
 
 
 def is_xot(tid, cached):
