@@ -92,6 +92,16 @@ def parse_file(path):
             meta['roster'].append(dict(id=int(m.group(1)), sn=m.group(2).strip(), fn=m.group(3).strip(),
                                        c=m.group(4).strip(), score=float(m.group(5)), discs=int(m.group(6))))
             continue
+        m = re.match(r'^%_%\s*\+?\s*(-?\d+),(.*)$', line)
+        if m:   # malformed roster line (missing comma, extra empty field, no score): lenient parse
+            parts = [x.strip() for x in m.group(2).split(',')]
+            rest = ' '.join(parts[2:])
+            cc = next((x for x in parts[2:] if re.fullmatch(r'[A-Za-z]{1,3}', x)), '')
+            nums = re.findall(r'(?<![\w.])(\d+(?:\.\d+)?)(?![\w.])', rest)
+            meta['roster'].append(dict(id=int(m.group(1)), sn=parts[0] if parts else '', fn=parts[1] if len(parts) > 1 else '',
+                                       c=cc, score=float(nums[0]) if nums else None,
+                                       discs=int(float(nums[1])) if len(nums) > 1 else None))
+            continue
         m = ROUND.match(line)
         if m:
             rnd = int(m.group(1))
@@ -351,16 +361,26 @@ def pretty(stem, meta=None):
 
 def standings(meta):
     """Roster order when it is already a ranking (score non-increasing), else score/discs."""
-    ro = meta['roster']
-    if not ro:                      # old files without a roster: score and discs from the games
-        acc = {}
-        for g in meta['games']:
-            sa = {'>': 1.0, '<': 0.0, '=': 0.5}[g['op']]
-            for pid, sc, ds in ((g['a'], sa, g['da']), (g['b'], 1 - sa, g['db'])):
-                r = acc.setdefault(pid, dict(id=pid, sn='', fn='', c='', score=0.0, discs=0))
-                r['score'] += sc
-                r['discs'] += ds or 0
+    acc = {}                        # score and discs from the games (fallback)
+    for g in meta['games']:
+        sa = {'>': 1.0, '<': 0.0, '=': 0.5}[g['op']]
+        for pid, sc, ds in ((g['a'], sa, g['da']), (g['b'], 1 - sa, g['db'])):
+            r = acc.setdefault(pid, dict(id=pid, sn='', fn='', c='', score=0.0, discs=0))
+            r['score'] += sc
+            r['discs'] += ds or 0
+    ro = [dict(p) for p in meta['roster']]
+    if not ro:                      # old files without a roster
         ro = list(acc.values())
+    else:
+        # roster lines without a usable score, and players who played but are not in the
+        # roster (malformed header lines) -> filled in from their games
+        for p in ro:
+            if p.get('score') is None:
+                p['score'] = acc.get(p['id'], {}).get('score', 0.0)
+            if p.get('discs') is None:
+                p['discs'] = acc.get(p['id'], {}).get('discs', 0)
+        have = {p['id'] for p in ro}
+        ro += [dict(v) for k, v in acc.items() if k not in have]
     if any(ro[i]['score'] < ro[i + 1]['score'] for i in range(len(ro) - 1)):
         ro = sorted(ro, key=lambda p: (-p['score'], -p['discs']))
     out, place = [], 0
