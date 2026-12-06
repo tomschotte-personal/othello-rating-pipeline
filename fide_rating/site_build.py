@@ -47,7 +47,7 @@ _m = re.search(r'BASELINE_DATE = datetime\((\d+), (\d+), (\d+)\)',
 BASELINE = datetime(*map(int, _m.groups()))   # last month close, read from shift1800_live.py
 MODERN = re.compile(r'\s*(\d+)\s*\(\s*(\d+)\s*\)\s*([><=])\s*\(\s*(\d+)\s*\)\s*(\d+)\s*([BW]?)')
 LEGACY = re.compile(r'\s*(\d+)\s+([><=])\s+(\d+)\s*$')
-HEAD = re.compile(r'^%_%\s*(-?\d+),\s*([^,]*),\s*([^,]*),\s*([^,]*),\s*([\d.]+)\s*,\s*(\d+)')
+HEAD = re.compile(r'^%_%\s*\+?\s*(-?\d+),\s*([^,]*),\s*([^,]*),\s*([^,]*),\s*([\d.]+)\s*,\s*(\d+)')  # '+id' = new player
 ROUND = re.compile(r'^%\s*Round:?\s*(\d+)', re.I)
 
 
