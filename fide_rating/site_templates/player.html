@@ -83,7 +83,7 @@ function champsHtml(d) {
         const ew = c.egp.ev.filter(x => x.p0 === 1).length;
         if (ew) badges.push(`${ew}&times; EGP tournament winner`);
     }
-    (c.nc || []).forEach(n => badges.push(`National champion of ${esc(n.c)}: ${n.n}&times;`));
+    (c.nc || []).forEach(n => badges.push(`${esc(n.t || 'National champion of ' + n.c)}: ${n.n}&times;`));
     let h = `<h2>Titles and championships</h2>`;
     if (badges.length) h += `<div class="badges">${badges.map(b => `<span class="badge">${b}</span>`).join('')}</div>`;
     h += `<div class="champ-grid">`;
@@ -109,7 +109,7 @@ function champsHtml(d) {
         h += `</tbody></table><div class="note">Season points = sum of the best N results of that season; N changed over the years (3 to 6) and follows the official EGP ranking of each season.</div></div>`;
     }
     (c.nc || []).forEach(n => {
-        h += `<div class="panel"><h3>National champion of ${esc(n.c)} &middot; ${n.n}&times;</h3><div class="years">${esc(n.years)}</div></div>`;
+        h += `<div class="panel"><h3>${esc(n.t || 'National champion of ' + n.c)} &middot; ${n.n}&times;</h3><div class="years">${esc(n.years)}</div></div>`;
     });
     return h + `</div>`;
 }

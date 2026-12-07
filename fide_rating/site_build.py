@@ -322,6 +322,19 @@ def championships_index(stems_by_year, name_index):
                 if len(ok) == 1:
                     rec = out[ok[0]]
                     rec['nc'] = (rec['nc'] or []) + [dict(c=p['country'], n=p['n'], years=p['years'])]
+    # Japanese titles on the level of the All Japan championship: Meijin and Ouza-sen
+    # (jp_titles.csv, from othello.org/congrats/champions.html; Tom 2026-12-07)
+    jp = os.path.join(BASE, 'jp_titles.csv')
+    if os.path.exists(jp):
+        per = defaultdict(lambda: defaultdict(list))
+        for r in csv.DictReader(open(jp, encoding='utf-8')):
+            per[int(r['wof_id'])][r['title']].append(r['year'])
+        for pid, titles in per.items():
+            for title in ('Meijin', 'Ouza'):
+                ys = sorted(titles.get(title, []))
+                if ys:
+                    rec = out[pid]
+                    rec['nc'] = (rec['nc'] or []) + [dict(c='Japan', t=f'{title} of Japan', n=len(ys), years=', '.join(ys))]
     return out
 
 
