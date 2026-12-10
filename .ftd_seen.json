@@ -83,7 +83,7 @@
   "status": "open",
   "name": "Milan EGP",
   "end_date": "",
-  "players": 44,
+  "players": 45,
   "xot": 0
  },
  "679": {
@@ -242,7 +242,7 @@
  },
  "703": {
   "status": "open",
-  "name": "Citta di roma 3",
+  "name": "Citta di Roma 3",
   "end_date": "",
   "players": 102,
   "xot": 0
@@ -269,12 +269,18 @@
   "xot": 0
  },
  "707": {
-  "status": "missing",
-  "hi": 706
+  "status": "open",
+  "name": "3rd Altamura",
+  "end_date": "",
+  "players": 102,
+  "xot": 0
  },
  "708": {
-  "status": "missing",
-  "hi": 706
+  "status": "open",
+  "name": "Padova GPI",
+  "end_date": "",
+  "players": 102,
+  "xot": 0
  },
  "709": {
   "status": "missing",
