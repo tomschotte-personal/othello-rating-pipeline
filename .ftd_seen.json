@@ -283,9 +283,9 @@
   "xot": 0
  },
  "709": {
-  "status": "open",
+  "status": "finished",
   "name": "5th Hangzhou Mind Sports Games Group A",
-  "end_date": "",
+  "end_date": "2026-12-12T06:51:26.000Z",
   "players": 102,
   "xot": 0
  },
@@ -298,35 +298,43 @@
  },
  "711": {
   "status": "missing",
-  "hi": 708
+  "hi": 710
  },
  "712": {
   "status": "missing",
-  "hi": 708
+  "hi": 710
  },
  "713": {
   "status": "missing",
-  "hi": 708
+  "hi": 710
  },
  "714": {
   "status": "missing",
-  "hi": 708
+  "hi": 710
  },
  "715": {
   "status": "missing",
-  "hi": 708
+  "hi": 710
  },
  "716": {
   "status": "missing",
-  "hi": 708
+  "hi": 710
  },
  "717": {
   "status": "missing",
-  "hi": 708
+  "hi": 710
  },
  "718": {
   "status": "missing",
-  "hi": 708
+  "hi": 710
+ },
+ "719": {
+  "status": "missing",
+  "hi": 710
+ },
+ "720": {
+  "status": "missing",
+  "hi": 710
  },
  "815": {
   "status": "missing",
