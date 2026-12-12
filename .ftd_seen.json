@@ -283,12 +283,18 @@
   "xot": 0
  },
  "709": {
-  "status": "missing",
-  "hi": 708
+  "status": "open",
+  "name": "5th Hangzhou Mind Sports Games Group A",
+  "end_date": "",
+  "players": 102,
+  "xot": 0
  },
  "710": {
-  "status": "missing",
-  "hi": 708
+  "status": "finished",
+  "name": "5th Hangzhou Mind Sports Games Group B",
+  "end_date": "2026-12-12T03:43:12.000Z",
+  "players": 102,
+  "xot": 0
  },
  "711": {
   "status": "missing",

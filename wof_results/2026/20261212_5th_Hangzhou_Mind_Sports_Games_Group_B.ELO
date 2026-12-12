@@ -1,0 +1,277 @@
+%%Tournament: 5th Hangzhou Mind Sports Games Group B
+%%Country: CN
+%%Date: 12/12/2026
+%%Sender: auto
+
+%%Creator: FlipTheDisc.com
+
+%        id, lastname, firstname, country, score, disc-count, rating
+
+%_%  61012, DAI, Haochen, CHN, 5, 250, 899
+%_%  61047, CHEN, Shuze, CHN, 5, 243, 1053
+%_%  60347, WANG, Qianxuan, CHN, 4, 217, 586
+%_%  60281, ZHANG, Luocheng, CHN, 4, 215, 612
+%_%  61014, KANG, Wen, CHN, 4, 183, 948
+%_% 9921636, WEI, zekang, CHN, 4, 180, 0
+%_%  60353, ZHANG, Yuxuan, CHN, 3.5, 195, 52
+%_% 9921619, KAN, yuchen, CHN, 3, 207, 0
+%_%  60363, SU, Xinwan, CHN, 3, 194, 0
+%_% 9921632, ZHAI, xirui, CHN, 3, 193, 0
+%_%  60328, CHEN, Huaxi, CHN, 3, 189, 576
+%_%  60135, SHEN, Fan, CHN, 3, 186, 771
+%_%  60123, YU, Junzhi, CHN, 3, 186, 992
+%_%  60351, GONG, Ruiyu, CHN, 3, 175, -363
+%_%  60340, CHEN, Qinxuan, CHN, 3, 168, 0
+%_% 9921639, LIU, xichen, CHN, 3, 165, 0
+%_%  61005, WU, Renhong, CHN, 3, 162, 1005
+%_% 9916193, DAI, zhengqing, CHN, 3, 156, 0
+%_%  60268, LV, Zifei, CHN, 3, 151, 228
+%_% 9921625, DAI, yuheng, CHN, 3, 151, 0
+%_% 9921640, ZHENG, shuhao, CHN, 3, 151, 0
+%_% 9921643, LI, mingcong, CHN, 3, 136, 0
+%_% 9921627, LI, mingcheng, CHN, 2, 171, 0
+%_% 9921638, WEI, zexi, CHN, 2, 166, 0
+%_%  60339, CHEN, Qinrui, CHN, 2, 163, 316
+%_% 9921637, YU, xintong, CHN, 2, 162, 0
+%_% 9921618, ZHOU, hangyu, CHN, 2, 157, 0
+%_% 9921623, CHEN, ruijun, CHN, 2, 155, 0
+%_% 9921635, SHEN, yitian, CHN, 2, 146, 0
+%_% 9921621, HAN, jiaming, CHN, 2, 144, 0
+%_% 9921622, ZHAO, xinran, CHN, 2, 142, 0
+%_% 9921641, RUAN, xinzhe, CHN, 2, 132, 0
+%_% 9920158, SHAO, nian, CHN, 1.5, 172, 0
+%_% 9921633, SHI, yunrui, CHN, 1.5, 87, 0
+%_%  60365, CHEN, Lingjue, CHN, 1.5, 87, -428
+%_% 9921624, HE, muzhi, CHN, 1, 136, 0
+%_%  60362, CHEN, Di, CHN, 1, 129, 0
+%_% 9921628, WANG, chu, CHN, 1, 127, 0
+%_% 9921629, YIN, yitong, CHN, 1, 118, 0
+%_% 9921634, MA, yuelin, CHN, 1, 88, 0
+%_% 9921617, AN, ran, CHN, 1, 72, 0
+%_% 9921626, YE, boyu, CHN, 0, 60, 0
+%_% 9921630, PENG, xingyuan, CHN, 0, 53, 0
+%_%  13841, TAKAHASHI, Akihiro, JPN, 0, 0, 2637
+%_%   5577, KURITA, Seiya, JPN, 0, 0, 2610
+%_%   5655, SATANI, Tetsu, JPN, 0, 0, 2501
+%_% 190005, AUNCHULEE, Rujipas, THA, 0, 0, 2432
+%_%  50030, JUIGNER, Arthur, CHE, 0, 0, 2417
+%_%    698, SUEKUNI, Makoto, NLD, 0, 0, 2411
+%_%  80000, FARZANMEHR, Mehran, FIN, 0, 0, 2358
+%_%   3024, BORASSI, Michele, CHE, 0, 0, 2352
+%_%  13694, HISAMATSU, Miu, JPN, 0, 0, 2319
+%_%   5301, BERG, Matthias, CHE, 0, 0, 2279
+%_%   5105, VAN DEN BIGGELAAR, Nicky, NLD, 0, 0, 2274
+%_%   2357, HAND, David, GBR, 0, 0, 2269
+%_%   1625, PIHLAJAPURO, Lari, FIN, 0, 0, 2268
+%_% 150016, EKLUND, Oskar, SWE, 0, 0, 2237
+%_%    177, ROSE, Brian, USA, 0, 0, 2233
+%_% 130011, SURY, Bartlomiej, POL, 0, 0, 2230
+%_%   4139, LI, Chun Wan, HKG, 0, 0, 2222
+%_%   1645, PEIPONEN, Janne, FIN, 0, 0, 2220
+%_%  30503, JANG, Hyunwoo, KOR, 0, 0, 2209
+%_% 150009, WETTERGREN, Niklas, SWE, 0, 0, 2207
+%_% 170002, LAM, Maverick, HKG, 0, 0, 2201
+%_%   1623, MAKKONEN, Olli, FIN, 0, 0, 2194
+%_%    178, SHAMAN, David, USA, 0, 0, 2172
+%_%  20022, HAI, Jerry, USA, 0, 0, 2156
+%_%   5700, PECZKOWSKI, Pawel, POL, 0, 0, 2143
+%_%   5701, LILLA, Kamil, POL, 0, 0, 2137
+%_%   7118, KANG, Le, CHN, 0, 0, 2131
+%_%   5198, VAN DEN BERG, Erwin, NLD, 0, 0, 2130
+%_%    839, KASHIWABARA, Takuji, FRA, 0, 0, 2107
+%_%   1503, ANDERSSON, Christopher, SWE, 0, 0, 2091
+%_%   3111, SCOGNAMIGLIO, Paolo, ITA, 0, 0, 2088
+%_%      2, TASTET, Marc, FRA, 0, 0, 2076
+%_%   6437, BECK, David, GBR, 0, 0, 2072
+%_%     92, FELDBORG, Karsten, DNK, 0, 0, 2054
+%_%   4065, PIHLAJAPURO, Katie, FIN, 0, 0, 2037
+%_%   2795, SCHOTTE, Tom, BEL, 0, 0, 2029
+%_%  15774, KUZUHARA, Makoto, JPN, 0, 0, 2025
+%_%  40229, FOSCHI, Tommaso, ITA, 0, 0, 2019
+%_% 250188, LIM JIA YING, Gabrielle, SGP, 0, 0, 2013
+%_% 120254, DUFOUR, Daniel, NLD, 0, 0, 1999
+%_%   7147, ZHU, Linyun, CHN, 0, 0, 1975
+%_%  40038, AFFATIGATO, Carlo, ESP, 0, 0, 1973
+%_%     11, LAZARD, Emmanuel, FRA, 0, 0, 1955
+%_% 140059, HAUS, Knut Bjarte, NOR, 0, 0, 1939
+%_%   2570, ALBRIGTSEN, Vidar, NOR, 0, 0, 1936
+%_%  70002, ROSSLER, Daniel, DEU, 0, 0, 1933
+%_%   4004, SANO, Yoko, USA, 0, 0, 1922
+%_%   5331, SOMMER, Christian, DEU, 0, 0, 1858
+%_% 250187, TAN, Meng Lin, SGP, 0, 0, 1855
+%_%  60241, ZENG, Anna, CHN, 0, 0, 1855
+%_% 200404, DVIVON, Konstantin, ISR, 0, 0, 1849
+%_%   4617, DOUDA, Tomas, CZE, 0, 0, 1837
+%_%   5085, REIJNDERS, Ralph, BEL, 0, 0, 1837
+%_%    880, SHIFMAN, Leonid, ISR, 0, 0, 1830
+%_%   2036, TURNER, Ian, GBR, 0, 0, 1821
+%_%   2511, OLSEN HAMMERVIK, Pal, NOR, 0, 0, 1808
+%_% 250304, POK, Ze Kai Joshua, SGP, 0, 0, 1805
+%_% 250294, LOW, Jing Hui, SGP, 0, 0, 1790
+%_%    885, SHIFMAN, Ilya, ISR, 0, 0, 1789
+%_%  60244, SIT, Pius, HKG, 0, 0, 1787
+%_%    148, ORTIZ, George, AUS, 0, 0, 1774
+%_%   2843, STANZIONE, Pierluigi, ITA, 0, 0, 1766
+%_% 200010, SHIFMAN, Micky, ISR, 0, 0, 1744
+%_%   4094, THIJS, Wouter, BEL, 0, 0, 1730
+%_%  60079, LYU, Zimo, CHN, 0, 0, 1729
+%_%   1025, BADSTED, Palle, DNK, 0, 0, 1699
+%_%   2841, VECCHI, Elisabetta, ITA, 0, 0, 1699
+%_%  70003, BEYER, Guenther, DEU, 0, 0, 1669
+%_%  40086, FOSCHI, Damiano, ITA, 0, 0, 1662
+%_%   9043, GRELLIER, Thierry, EST, 0, 0, 1645
+%_%   5908, DARCK, Nancy, BEL, 0, 0, 1581
+%_% 191255, CHAIPUTARAKUL, Thianchai, THA, 0, 0, 1554
+%_% 440251, BATSAIKHAN, Khash-Erdene, MNG, 0, 0, 1540
+%_% 440045, ERDENEBAATAR, Munkh-Undral, MNG, 0, 0, 1474
+%_%  20066, KESSLER, Seth, USA, 0, 0, 1444
+%_% 440003, SASHKA, Chinzorig, MNG, 0, 0, 1406
+%_%   7209, WEN, Zeshun, CHN, 0, 0, 1391
+%_%  70053, KANNAMI, Madoka, DEU, 0, 0, 1384
+%_% 120401, ZILLIG, Isabel, NLD, 0, 0, 1372
+%_%  40088, ORTIZ, Alessandro, AUS, 0, 0, 1366
+%_% 210176, SLADEK, Vitek, CZE, 0, 0, 1330
+%_% 220073, WEIRUM, Emilia Marie, DNK, 0, 0, 1324
+%_%  80002, PIHLAJAPURO, Teddy, FIN, 0, 0, 1287
+%_% 220050, SNEDE, Viktor Emil, DNK, 0, 0, 1214
+%_%   4514, KOTINOVA, Hana, CZE, 0, 0, 1212
+%_% 210191, NOGA, Pavel, CZE, 0, 0, 1180
+%_%   2093, JORDAN, Yvette, GBR, 0, 0, 1113
+%_% 220062, SOEGAARD SCHROEDER, Sif, DNK, 0, 0, 1105
+%_% 440869, GALBADRAKH, Enkhtuul, MNG, 0, 0, 961
+%_% 580004, OZGEN, Gunes Deren, TUR, 0, 0, 942
+%_% 410000, OUREGA, Loh Jeannot, CIV, 0, 0, 920
+%_% 150086, ODMARK, Elvira, SWE, 0, 0, 763
+%_% 150087, ODMARK, Valter, SWE, 0, 0, 673
+%_% 200041, MALKI, Ariel, ISR, 0, 0, 610
+%_% 270074, BURNAY, Sacha, BEL, 0, 0, 480
+%_% 410032, ABYA, Amandine Tohouri, CIV, 0, 0, 0
+%_% 440004, ANAND, Chinzorig, MNG, 0, 0, 0
+%_% 380050, ASIF, Ahmad, PAK, 0, 0, 0
+%_% 410033, DOSSO, Mariam, CIV, 0, 0, 0
+%_% 411001, GOUBO, Lahon Angele, CIV, 0, 0, 0
+%_% 380470, RAMZAN, Muhammad Salman, PAK, 0, 0, 0
+%_% 380469, ULLAH, Habib, PAK, 0, 0, 0
+%_%__________
+%_% Generated from FTD via ftd_to_elo.py
+%_% See: https://flipthedisc.com/live/710
+
+%Round: 1
+
+ 61047 (55)>(09)  60351  B
+ 61005 (48)>(16) 9921628  B
+ 9921619 (28)<(36)  60123  B
+ 60268 (21)<(43)  61014  B
+ 61012 (54)>(10) 9921629  B
+ 9921637 (19)<(45)  60281  B
+ 9921617 (16)<(48)  60347  B
+ 9921626 (13)<(51)  60328  B
+ 60339 (30)<(34) 9921640  B
+ 9921624 (18)<(46)  60353  B
+ 60363 (30)<(34)  60362  B
+ 60340 (27)<(37) 9921636  B
+ 9921633 (33)>(31) 9921623  B
+ 9921625 (37)>(27) 9921627  B
+ 9921635 (15)<(49) 9916193  B
+ 9921622 (46)>(18) 9921621  B
+ 9921643 (50)>(14) 9921630  B
+ 9921639 (33)>(31) 9921618  B
+ 9921632 (52)>(12) 9921634  B
+ 9921638 (47)>(17) 9921641  B
+ 9920158 (61)>(03)  60365  B
+
+%Round: 2
+
+ 9916193 (00)<(64)  61012  B
+ 60353 (32)=(32) 9920158  B
+ 60328 (21)<(43)  61005  B
+ 60281 (30)<(34)  61047  B
+ 60362 (20)<(44) 9921632  B
+ 61014 (47)>(17) 9921638  B
+ 9921640 (16)<(48) 9921643  B
+ 9921636 (50)>(14) 9921622  B
+ 60347 (57)>(07) 9921633  B
+ 60123 (49)>(15) 9921625  B
+ 60135 (35)>(29) 9921639  B
+ 9921623 (19)<(45)  60268  B
+ 9921627 (24)<(40)  60340  B
+ 9921621 (38)>(26) 9921619  B
+ 9921618 (53)>(11) 9921626  B
+ 9921629 (14)<(50)  60363  B
+ 9921628 (22)<(42) 9921637  B
+ 60365 (04)<(60)  60339  B
+ 9921641 (37)>(27) 9921635  B
+ 60351 (48)>(16) 9921624  B
+ 9921634 (58)>(06) 9921617  B
+
+%Round: 3
+
+ 61012 (48)>(16)  60347  B
+ 9921643 (00)<(64)  60135  B
+ 9921632 (30)<(34) 9921636  B
+ 61047 (43)>(21)  60123  B
+ 9920158 (25)<(39)  61014  B
+ 61005 (38)>(26)  60353  B
+ 9921639 (27)<(37)  60281  B
+ 60339 (36)>(28)  60362  B
+ 9921638 (46)>(18) 9921640  B
+ 60340 (27)<(37) 9921618  B
+ 9921630 (06)<(58)  60328  B
+ 60268 (46)>(18) 9921634  B
+ 60363 (34)>(30) 9916193  B
+ 9921625 (35)>(29) 9921621  B
+ 9921633 (00)<(64)  60351  B
+ 9921637 (29)<(35) 9921641  B
+ 9921622 (21)<(43) 9921623  B
+ 9921624 (50)>(14) 9921627  B
+ 9921635 (39)>(25) 9921628  B
+ 9921619 (50)>(14)  60365  B
+ 9921626 (06)<(58) 9921629  B
+
+%Round: 4
+
+ 60135 (23)<(41)  61012  B
+ 9921636 (15)<(49)  61047  B
+ 61014 (52)>(12)  61005  B
+ 60351 (34)>(30) 9921638  B
+ 9921641 (14)<(50) 9921632  B
+ 60347 (54)>(10)  60339  B
+ 60123 (64)>(00) 9921643  B
+ 60328 (37)>(27)  60363  B
+ 9921618 (25)<(39)  60268  B
+ 60281 (55)>(09) 9921625  B
+ 9916193 (40)>(24) 9920158  B
+ 60353 (44)>(20) 9921622  B
+ 60362 (24)<(40)  60340  B
+ 9921623 (23)<(41) 9921639  B
+ 9921634 (00)<(64) 9921619  B
+ 9921629 (22)<(42) 9921637  B
+ 9921640 (49)>(15) 9921633  B
+ 9921621 (24)<(40) 9921635  B
+ 9921617 (41)>(23) 9921624  B
+ 9921627 (56)>(08) 9921630  B
+ 60365 (34)>(30) 9921626  B
+
+%Round: 5
+
+ 61047 (62)>(02)  61014  B
+ 61012 (43)>(21)  61005  B
+ 60123 (16)<(48)  60281  B
+ 60268 (00)<(64)  60135  B
+ 60328 (22)<(42)  60347  B
+ 60351 (20)<(44) 9921636  B
+ 9921632 (17)<(47)  60353  B
+ 60339 (27)<(37) 9916193  B
+ 60363 (53)>(11) 9921618  B
+ 9921638 (26)<(38) 9921643  B
+ 9921639 (35)>(29) 9921641  B
+ 9921619 (39)>(25) 9921635  B
+ 9921637 (30)<(34) 9921640  B
+ 9921625 (55)>(09) 9921617  B
+ 60340 (34)>(30) 9920158  B
+ 9921624 (29)<(35) 9921621  B
+ 9921622 (41)>(23)  60362  B
+ 9921628 (64)>(00) 9921634  B
+ 9921627 (50)>(14) 9921629  B
+ 9921630 (25)<(39) 9921623  B
+ 9921633 (32)=(32)  60365  B
